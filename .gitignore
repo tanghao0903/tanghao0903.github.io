@@ -1,0 +1,4 @@
+# Private sources for sealed pages (plaintext + keys). Never commit.
+.private/
+# Released by the unseal workflow on the unlock date, never by hand before it.
+1205/key.json

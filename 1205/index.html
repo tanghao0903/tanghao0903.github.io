@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>十二月五日 · 零点发车</title>
+<meta name="description" content="一班车，二〇二六年十二月五日零点（北京时间）发车。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="十二月五日 · 零点发车">
+<meta property="og:description" content="一班车，二〇二六年十二月五日零点（北京时间）发车。">
+<meta property="og:url" content="https://nazajtang.work/1205/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1020'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23f6efdc'/%3E%3Ccircle cx='16' cy='16' r='12.5' fill='none' stroke='%23e0645a' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@500;700;900&family=Noto+Serif+SC:wght@400;600&family=Share+Tech+Mono&display=swap">
+<style>
+/* 人月圆时 — the night photo, the snow and the bell that stops time, drawn as a metro map.
+   共同开头 runs into the 分岔口 interchange; four glowing lines leave it and all arrive at the same moon: Z.
+   Everything personal (the story, the photos) is in sealed.json, encrypted until 2026-12-05 00:00 Beijing time. */
+:root{
+  --night:#0b1020;--night-2:#121a34;--card:rgba(255,255,255,.035);--edge:rgba(151,163,182,.16);
+  --text:#d6dce7;--text-2:#97a3b6;--gold:#d6b25e;--gold-2:#9c7a36;--cream:#f6efdc;--rose:#c3463b;
+  --c0:#c9d0dc;--c1:#e0645a;--c2:#5f95db;--c3:#e3b65c;--c4:#9d93e6;--c:var(--c0);
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --brush:"Ma Shan Zheng","STKaiti","KaiTi","Kaiti SC",serif;
+  --kai:"Kaiti SC","STKaiti","KaiTi","Ma Shan Zheng","Noto Serif SC",serif;
+  --latin:"Cormorant Garamond","Times New Roman",serif;
+  --mono:"Share Tech Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--night);color:var(--text);font-family:var(--serif);overflow-x:hidden}
+body.is-locked{overflow:hidden}
+::selection{background:rgba(195,70,59,.7);color:#fff}
+a{color:inherit}
+[hidden]{display:none!important}
+[data-route="common"],[data-route="fork"],[data-route="anniv"]{--c:var(--c0)}[data-route="l1"]{--c:var(--c1)}[data-route="l2"]{--c:var(--c2)}[data-route="l3"]{--c:var(--c3)}[data-route="l4"]{--c:var(--c4)}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+.badge{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 7px;border-radius:8px;background:var(--c);color:var(--night);font:900 16px/1 var(--sans);box-shadow:0 0 18px color-mix(in srgb,var(--c) 45%,transparent)}
+.dock{position:fixed;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:31;display:flex;gap:8px}
+.dock a{font:700 12px var(--sans);letter-spacing:.16em;text-decoration:none;color:var(--text-2);padding:8px 14px;border:1px solid rgba(151,163,182,.3);border-radius:999px;background:rgba(11,16,32,.72);backdrop-filter:blur(6px)}
+.dock a:hover{color:var(--cream);border-color:var(--gold-2)}
+body[data-page="cover"] .dock,body.is-locked .dock{display:none}
+.moon svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 16px rgba(232,238,255,.3))}
+
+/* the sealed screen: a departure board in the snow */
+.lock{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;padding:20px 16px 64px;background:#07080d;transition:opacity 1.2s ease,visibility 1.2s}
+.lock.gone{opacity:0;visibility:hidden}
+.lock .bokeh{position:absolute;inset:-60px;filter:blur(34px);background:
+  radial-gradient(ellipse 20% 30% at 17% 64%,rgba(236,178,74,.5),transparent 70%),
+  radial-gradient(ellipse 10% 26% at 24% 42%,rgba(255,210,120,.45),transparent 70%),
+  radial-gradient(ellipse 18% 20% at 62% 52%,rgba(190,50,40,.5),transparent 70%),
+  radial-gradient(ellipse 34% 14% at 44% 80%,rgba(230,170,70,.36),transparent 70%),
+  radial-gradient(ellipse 12% 30% at 46% 34%,rgba(200,200,190,.12),transparent 70%),
+  radial-gradient(ellipse 18% 28% at 88% 36%,rgba(120,140,190,.2),transparent 70%),#07080d}
+.board{position:relative;width:min(560px,94vw);background:rgba(16,16,20,.92);border-radius:16px;padding:22px 24px 20px;box-shadow:0 0 0 1px #2a2a2e,0 40px 80px -30px #000;color:#ffc66b;font-family:var(--mono)}
+.board .hd{display:flex;justify-content:space-between;align-items:center;font:700 12px var(--sans);letter-spacing:.3em;color:#8a8a90;margin-bottom:12px}
+.board .hd .lines{display:flex;gap:5px}.board .hd .badge{min-width:20px;height:20px;font-size:11px;border-radius:5px}
+.board .r{display:grid;grid-template-columns:5.5em 1fr;gap:10px;padding:9px 0;border-top:1px solid #26262a;font-size:clamp(17px,3.6vw,22px);letter-spacing:.06em}
+.board .r span:first-child{font:700 13px var(--sans);letter-spacing:.24em;color:#8a8a90;align-self:center}
+.board .r b{font-weight:400;text-shadow:0 0 8px rgba(255,198,107,.6)}
+.board .big b{font-size:clamp(26px,6vw,36px)}
+.board .blink{animation:blink 1.2s steps(2) infinite}@keyframes blink{50%{opacity:.25}}
+.board .poem{margin:14px 0 0;font:15px var(--kai);letter-spacing:.24em;color:#97a3b6;text-align:center}
+.board button{margin-top:16px;width:100%;padding:14px;border:0;border-radius:10px;background:#ffc66b;color:#141416;font:900 16px var(--sans);letter-spacing:.3em;cursor:pointer;animation:pulse 2.4s ease-in-out infinite}
+.board button:disabled{opacity:.6;cursor:default;animation:none}
+@keyframes pulse{50%{box-shadow:0 0 30px rgba(255,198,107,.55)}}
+.lock-home{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));text-align:center;font:13px var(--latin);letter-spacing:.25em;color:rgba(151,163,182,.6);text-decoration:none}
+.lock-home:hover{color:var(--text)}
+
+/* cover: the photo from that night */
+.hero{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;background:#07080d}
+.hero .shot{position:absolute;max-width:none;animation:fade 2.6s ease .2s both}
+.hero .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,8,13,.55) 0%,rgba(7,8,13,.1) 40%,rgba(7,8,13,.25) 74%,var(--night) 100%)}
+@media (max-aspect-ratio:9/10){.hero .shot{-webkit-mask-image:linear-gradient(transparent,#000 24%);mask-image:linear-gradient(transparent,#000 24%)}.hero .veil{background:linear-gradient(180deg,rgba(7,8,13,.5) 0%,rgba(7,8,13,0) 45%,rgba(7,8,13,0) 82%,rgba(11,16,32,.85) 100%)}}
+.hero .glow{position:absolute;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,250,235,.55) 0%,rgba(255,244,220,.18) 30%,rgba(255,240,210,0) 70%);animation:glow 5s ease-in-out infinite alternate;pointer-events:none}
+@keyframes glow{from{opacity:.6;transform:translate(-50%,-50%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%) scale(1.15)}}
+.hero .words{position:absolute;left:max(18px,40%);top:10vh;display:flex;flex-direction:row-reverse;gap:clamp(10px,1.6vw,22px)}
+.hero h1{margin:0;writing-mode:vertical-rl;font:400 clamp(62px,8.6vw,120px)/1 var(--brush);letter-spacing:.1em;color:var(--cream);text-shadow:0 0 26px rgba(214,178,94,.5);animation:write 2.4s cubic-bezier(.5,0,.25,1) .9s both}
+.hero .sub{margin:0;padding-top:3em;writing-mode:vertical-rl;font-size:clamp(14px,1.3vw,17px);letter-spacing:.32em;color:rgba(223,229,238,.82);animation:fade 1.6s ease 2.6s both}
+.hero .enter{position:absolute;left:50%;bottom:6vh;transform:translateX(-50%);width:max-content;white-space:nowrap;display:flex;align-items:center;gap:7px;padding:8px 10px 8px 8px;border-radius:999px;background:rgba(11,16,32,.66);border:1px solid rgba(151,163,182,.3);backdrop-filter:blur(6px);text-decoration:none;animation:fade 1.4s ease 3.6s both}
+.hero .enter .badge{min-width:24px;height:24px;font-size:13px;border-radius:7px}
+.hero .enter span.t{margin-left:6px;font:900 13px var(--sans);letter-spacing:.3em;color:var(--cream)}
+.hero .stamp-date{position:absolute;right:max(18px,4vw);bottom:6.6vh;font:13px var(--latin);letter-spacing:.24em;color:rgba(246,239,220,.7);animation:fade 1.4s ease 3.4s both}
+@keyframes write{from{clip-path:inset(-20% -40% 100% -40%)}to{clip-path:inset(-20% -40% -20% -40%)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* the night map */
+.mapwrap{padding:12vh 18px 14vh;max-width:1320px;margin:0 auto}
+.mapwrap .k{font:700 12px var(--sans);letter-spacing:.4em;color:var(--gold)}
+.mapwrap h2{margin:8px 0 0;font:400 clamp(40px,5vw,56px)/1.1 var(--brush);letter-spacing:.14em;color:var(--cream)}
+.mapwrap .epi{margin:18px 0 0;font:clamp(17px,1.8vw,20px)/1.8 var(--kai);letter-spacing:.16em;color:var(--cream)}
+.mapwrap .epi small{font:13px var(--serif);letter-spacing:.06em;color:var(--text-2);margin-left:.6em}
+.mapwrap .how{margin:8px 0 0;max-width:42em;font:14px/1.9 var(--serif);color:var(--text-2)}
+.map{margin-top:5vh;border-radius:20px;padding:14px;background:radial-gradient(ellipse 80% 70% at 85% 50%,rgba(246,239,220,.06),transparent 60%),linear-gradient(180deg,#0e1430,#0a0f22);box-shadow:0 0 0 1px var(--edge),0 40px 80px -40px #000}
+.map svg{display:block;width:100%;height:auto}
+.map text{font-family:var(--sans)}
+.map a:hover circle.st{stroke-width:6}
+.map a:hover text{fill:#f6efdc}
+.mmap{display:none}
+@media (max-width:760px){
+  .map{display:none}.mmap{display:block;margin-top:4vh}
+  .mtrunk{position:relative;margin:0 0 18px;padding:6px 0 6px 30px}
+  .mtrunk::before{content:"";position:absolute;left:11px;top:14px;bottom:14px;width:5px;border-radius:3px;background:var(--c0);box-shadow:0 0 12px rgba(201,208,220,.5)}
+  .mtrunk a{position:relative;display:block;padding:9px 0;text-decoration:none;font:700 15px var(--sans);color:var(--text)}
+  .mtrunk a::before{content:"";position:absolute;left:-26px;top:13px;width:12px;height:12px;border-radius:50%;background:var(--night);border:3px solid var(--c0)}
+  .mtrunk a.x::before{left:-29px;top:10px;width:18px;height:18px;border-width:4px;border-color:var(--cream)}
+  .mline{display:grid;grid-template-columns:auto auto 1fr auto;gap:4px 12px;align-items:center;padding:14px;margin:10px 0;background:var(--card);border-radius:14px;box-shadow:0 0 0 1px var(--edge);text-decoration:none}
+  .mline .ic{width:34px}
+  .mline .nm{font:400 22px var(--brush);letter-spacing:.1em;color:var(--cream)}
+  .mline .dots{grid-column:1/-1;display:flex;align-items:center;margin-top:6px}
+  .mline .dots i{flex:1;height:4px;background:var(--c);box-shadow:0 0 8px var(--c)}.mline .dots b{width:11px;height:11px;border-radius:50%;background:var(--night);border:3px solid var(--c);flex:none}
+  .mline .q{grid-column:1/-1;font:14px/1.6 var(--kai);color:var(--text)}
+  .mline .z{font:900 13px var(--sans);color:var(--text-2)}
+}
+
+/* reading */
+.read{max-width:35em;margin:0 auto;padding:0 18px 14vh;font-size:clamp(17px,calc(1rem + .2vw),19px);line-height:2.1;letter-spacing:.03em}
+.sec{padding-top:14vh;scroll-margin-top:20px}
+.sec-h{margin:0 0 2.2vh;text-align:center;font-weight:400;display:flex;flex-direction:column;align-items:center;gap:12px}
+.sec-h .h-n{font:700 13px var(--sans);letter-spacing:.5em;padding-left:.5em;color:var(--c)}
+.sec-h .h-dot{display:none}
+.sec-h .h-t{font:400 clamp(34px,4.6vw,48px)/1.2 var(--brush);letter-spacing:.14em;padding-left:.14em;color:var(--cream)}
+.nextst{display:block;margin:0 0 7vh;text-align:center;font:700 12px var(--sans);letter-spacing:.24em;color:var(--text-2)}
+.nextst::before{content:"";display:inline-block;width:18px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:10px;box-shadow:0 0 8px var(--c)}
+.read p{margin:0 0 1.05em;text-indent:2em;text-align:justify}
+.hr{display:flex;justify-content:center;align-items:center;margin:2.8em auto;width:120px}
+.hr i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--night);border:2.5px solid var(--c);box-shadow:0 0 8px color-mix(in srgb,var(--c) 60%,transparent)}
+.hr i+i{margin-left:34px;position:relative}
+.hr i+i::before{content:"";position:absolute;right:100%;top:50%;width:36px;height:2px;margin-top:-1px;background:var(--c);opacity:.5}
+.poem-line{margin:1.8em 0!important;text-indent:0!important;text-align:center!important;font:clamp(20px,2.4vw,24px)/1.7 var(--kai);letter-spacing:.24em;color:var(--cream)}
+.z{color:var(--rose);font-family:var(--latin);font-style:italic;font-size:1.1em}
+.next{display:flex;align-items:center;gap:12px;width:max-content;margin:10vh auto 0;padding:13px 22px;border-radius:999px;border:1px solid var(--gold-2);text-decoration:none;color:var(--cream);font:900 15px var(--sans);letter-spacing:.2em}
+.after{text-align:center;margin-top:22px}.after a{font:700 13px var(--sans);letter-spacing:.24em;color:var(--gold);text-decoration:none}
+
+/* station rail */
+.rail{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;font:700 12px var(--sans);opacity:0;pointer-events:none;transition:opacity .5s}
+.rail.on{opacity:1;pointer-events:auto}
+.rail a{position:relative;display:flex;align-items:center;gap:10px;height:42px;padding-left:4px;text-decoration:none;color:var(--text-2)}
+.rail a::before{content:"";position:absolute;left:10px;top:-21px;height:42px;width:4px;background:var(--c);opacity:.35}
+.rail a:first-child::before{display:none}
+.rail a i{position:relative;z-index:1;width:16px;height:16px;border-radius:50%;background:var(--night);border:3px solid var(--c);flex:none;transition:transform .3s,box-shadow .3s}
+.rail a.done i{background:var(--c)}
+.rail a.here{color:var(--cream)}.rail a.here i{transform:scale(1.35);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 22%,transparent),0 0 16px var(--c)}
+.rail a span{white-space:nowrap}
+@media (max-width:1560px){.rail{left:8px}.rail a span{display:none}.rail a{height:30px}.rail a::before{top:-15px;height:30px}}
+@media (max-width:700px){.rail{display:none}}
+
+/* line title: the line's moon over a platform sign */
+.platform{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:60px 18px}
+.platform .art{width:clamp(130px,17vw,180px);margin-bottom:5vh}
+.platform .band{max-width:860px;width:100%;border-radius:18px;padding:28px 30px 24px;color:var(--cream);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c) 78%,#000),color-mix(in srgb,var(--c) 45%,var(--night)));box-shadow:0 0 50px -10px color-mix(in srgb,var(--c) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.18)}
+.platform .band .k{font:700 13px var(--sans);letter-spacing:.4em;opacity:.85}
+.platform .band h2{margin:6px 0 0;font:400 clamp(56px,8vw,88px)/1.1 var(--brush);letter-spacing:.12em}
+.platform .band .s{margin:8px 0 0;font:500 15px var(--sans);letter-spacing:.24em;opacity:.92}
+.platform .band .ends{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px;padding-top:14px;border-top:1px solid rgba(255,255,255,.3);font:700 13px var(--sans);letter-spacing:.14em}
+.platform .epi{margin:7vh 0 0;text-align:center}
+.platform .epi q{quotes:none;font:clamp(18px,2vw,21px)/1.7 var(--kai);letter-spacing:.16em;color:var(--cream)}
+.platform .epi small{display:block;margin-top:12px;font-size:13px;color:var(--text-2)}
+
+/* fork: transfer signs with the four moons */
+.transfers{display:flex;flex-direction:column;gap:12px;margin:2.4em 0 0}
+.transfers a{position:relative;display:grid;grid-template-columns:auto 64px 1fr auto;gap:2px 16px;align-items:center;padding:14px 18px;border-radius:16px;text-decoration:none;text-indent:0;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--c) 12%,transparent),rgba(255,255,255,.02) 60%);box-shadow:0 0 0 1px var(--edge);transition:transform .25s,box-shadow .25s}
+.transfers a:hover{transform:translateX(4px);box-shadow:0 0 0 1px var(--c),0 0 26px -6px var(--c)}
+.transfers .badge{grid-column:1;grid-row:1/3;width:40px;height:40px;font-size:20px;border-radius:10px}
+.transfers .ic{grid-column:2;grid-row:1/3}
+.transfers .nm{grid-column:3;grid-row:1;font:400 26px/1.25 var(--brush);letter-spacing:.1em;color:var(--cream)}
+.transfers .q{grid-column:3;grid-row:2;font:15px/1.6 var(--kai);color:var(--text)}
+.transfers .q::before{content:"「"}.transfers .q::after{content:"」"}
+.transfers .go{grid-column:4;grid-row:1/3;font:900 13px var(--sans);letter-spacing:.2em;color:var(--c)}
+.transfers .seen{position:absolute;top:10px;right:14px;font:700 11px var(--sans);letter-spacing:.14em;color:var(--text-2)}
+@media (max-width:560px){.transfers a{grid-template-columns:auto 1fr auto;padding:14px}.transfers .ic{display:none}.transfers .nm,.transfers .q{grid-column:2}.transfers .go{grid-column:3}}
+
+/* 线一: warm theatre, cool street; two tracks merge into one */
+.side{padding:4px 22px 10px;border-radius:12px}
+.side-l{background:radial-gradient(ellipse 120% 70% at 50% 0%,rgba(170,70,55,.2),rgba(170,70,55,.04) 70%)}
+.side-r{background:radial-gradient(ellipse 120% 70% at 50% 0%,rgba(90,125,190,.2),rgba(90,125,190,.04) 70%)}
+.side-t{display:flex;flex-direction:column;align-items:center;gap:6px;margin:22px 0 18px}
+.side-t .track{width:60px;height:4px;border-radius:2px;background:var(--c1);box-shadow:0 0 10px var(--c1)}
+.side-r .side-t .track{background:repeating-linear-gradient(90deg,var(--c1) 0 9px,transparent 9px 14px);box-shadow:none}
+.side-t .icon{width:44px}
+.side-t span{font:700 13px var(--sans);letter-spacing:.4em;padding-left:.4em;color:var(--gold)}
+.side-t em{font-style:normal;font-size:12px;letter-spacing:.3em;color:var(--text-2)}
+.split{display:flex;flex-direction:column;gap:18px;margin:1.2em 0}
+@media (min-width:1000px){.split{position:relative;width:min(1100px,94vw);left:50%;transform:translateX(-50%);display:grid;grid-template-columns:1fr 1fr;gap:26px}}
+.merge-art{display:block;width:150px;margin:3em auto 0}
+
+/* 线二: the author's hand; stamps; the deleted ending dissolves */
+.note{position:relative;margin:2em 0;padding:16px 20px 4px 22px;border-left:1px solid var(--c2);font:clamp(16px,1.6vw,18px)/1.95 var(--kai);color:#e9d9b0;background:linear-gradient(90deg,rgba(95,149,219,.08),transparent 80%)}
+.note-t{display:inline-block;margin-bottom:8px;font:900 12px/1 var(--sans);letter-spacing:.3em;color:var(--night);background:var(--c2);padding:4px 8px 4px 10px;border-radius:4px}
+.note p{text-indent:0}
+.checks{list-style:none;margin:0 0 1.6em;padding:0}
+.checks li{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start;padding:12px 0;border-bottom:1px dashed rgba(151,163,182,.18)}
+.checks li::before{content:"真";grid-row:1/3;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--c2);font:900 14px var(--sans);color:var(--c2);margin-top:4px;transform:rotate(-10deg);transition:transform .4s}
+.checks li.v-false::before{content:"假";border-radius:4px;border:0;background:var(--rose);color:#fff}
+.checks li.v-other::before{content:"？";border-style:dashed;border-color:var(--text-2);color:var(--text-2)}
+.checks .verdict{font-family:var(--kai);color:#e9d9b0;font-size:.95em}
+.checks.doubt li::before{animation:doubt .9s ease}
+@keyframes doubt{0%,100%{transform:rotate(-10deg)}20%{transform:rotate(-24deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-18deg)}80%{transform:rotate(-6deg)}}
+.draft{position:relative;margin:1.4em 0;padding:4px 0 4px 1.2em;border-left:1px dashed rgba(151,163,182,.35)}
+.draft .ch{transition:opacity .25s}
+.draft .ch.gone{opacity:.09}
+.draft .tag{position:absolute;right:0;top:-1.4em;font:900 11px var(--sans);letter-spacing:.24em;color:#fff;background:var(--rose);padding:3px 8px;border-radius:4px;opacity:0;transition:opacity .6s}
+.draft.deleted .tag{opacity:1}
+
+/* 线三: the bell — the platform clock stops, the snow hangs in the air */
+.clock{display:block;width:92px;margin:2.2em auto .4em}
+.clock .hand{transform-origin:50px 50px;animation:tick 60s steps(60) infinite}
+.clock.stopped .hand{animation-play-state:paused}
+@keyframes tick{to{transform:rotate(360deg)}}
+.read p.m-freeze,.read p.m-thaw{position:relative;text-indent:0;text-align:center;font:clamp(20px,2.4vw,24px)/1.7 var(--kai);letter-spacing:.2em;color:var(--cream);margin:1.4em 0 2em}
+.ring{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:1px solid var(--gold);opacity:0;pointer-events:none}
+.ringing .ring{animation:ring 2.6s ease-out forwards}.ringing .ring:nth-child(2){animation-delay:.5s}
+@keyframes ring{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(26)}}
+.petal-pin{position:fixed;right:max(16px,calc(50% - 35em/2 - 120px));top:42vh;width:44px;z-index:3;opacity:0;transform:translateY(-30px) rotate(-30deg);transition:opacity 1.2s,transform 1.6s cubic-bezier(.2,.6,.2,1);pointer-events:none}
+.petal-pin.on{opacity:1;transform:rotate(14deg)}
+.petal-pin path{transition:fill 2s}.petal-pin .crack{opacity:0;transition:opacity 1.6s}
+.petal-pin.wilt path.p{fill:#7a4a33}.petal-pin.wilt .crack{opacity:1}
+.petal-pin.bloom path.p{fill:var(--rose)}.petal-pin.bloom .crack{opacity:0}
+@media (max-width:1100px){.petal-pin{right:14px;top:auto;bottom:70px;width:30px}}
+.inline-art{display:block;width:min(260px,70%);margin:1.6em auto 2em}
+
+/* 线四: a year away — faded and out of focus until you reach it; the ticket */
+.memory{margin:1.8em 0;padding:14px 18px;border-radius:12px;font:clamp(16px,1.7vw,18px)/2 var(--kai);color:#e6cf9c;background:rgba(157,147,230,.06);opacity:.5;filter:blur(1.2px);transition:opacity 1.2s,filter 1.2s}
+.memory::before{content:"2025 · 12 · 05";display:inline-block;margin-bottom:6px;font:700 11px var(--sans);letter-spacing:.2em;color:var(--night);background:var(--c4);padding:2px 8px;border-radius:999px}
+.memory.near{opacity:1;filter:none}
+.ticket{display:block;width:min(340px,88%);margin:2.2em auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.5));transform:rotate(-3deg)}
+
+/* photos */
+.photo{margin:2.4em 0;text-indent:0}
+.photo .ph{position:relative;border-radius:12px;overflow:hidden;box-shadow:0 26px 50px -24px rgba(0,0,0,.8),0 0 0 1px color-mix(in srgb,var(--c) 30%,transparent)}
+.photo img{display:block;width:100%;height:auto}
+.photo-night .ph::after{content:"";position:absolute;left:80.8%;top:34.6%;width:16%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,250,235,.5),rgba(255,240,210,0) 65%);animation:glow 5s ease-in-out infinite alternate}
+.photo figcaption{margin-top:16px;text-align:center;font:clamp(18px,2.2vw,22px)/1.7 var(--kai);letter-spacing:.2em;color:var(--cream)}
+.photo-temple figcaption{font:700 13px var(--sans);letter-spacing:.3em;color:var(--text-2)}
+@media (min-width:1000px){[data-route="common"] .photo-temple{width:min(880px,92vw);position:relative;left:50%;transform:translateX(-50%)}}
+[data-route="l4"] .photo{opacity:.5;filter:blur(1.4px) grayscale(.4);transition:opacity 1.2s,filter 1.2s}
+[data-route="l4"] .photo.near{opacity:1;filter:none}
+
+/* terminal & letter */
+.terminal{display:flex;flex-direction:column;align-items:center;gap:10px;margin:3.4em 0 1.2em;font:900 13px var(--sans);letter-spacing:.4em;color:var(--text-2);text-indent:0}
+.terminal b{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 42% 40%,#fffdf6,#d9dbe2);box-shadow:0 0 0 4px var(--c),0 0 34px rgba(236,241,255,.45);font:italic 600 28px var(--latin);color:var(--rose)}
+.letter{padding-top:1.4em;font:clamp(19px,calc(1.05rem + .3vw),22px)/2.1 var(--kai);color:#e6e9f0}
+.letter p{text-indent:0}
+.letter .to{font-size:1.4em}.letter .to .z{font-size:1.3em}
+.sign{text-align:right!important;text-indent:0!important;font-size:15px;color:var(--text-2);margin-top:2em!important}
+.the-end{margin-top:10vh;text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px}
+.the-end .fin{font:400 44px/1 var(--brush);color:var(--gold)}
+.the-end .back{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border-radius:999px;border:1px solid var(--gold-2);text-decoration:none;color:var(--cream);font:900 14px var(--sans);letter-spacing:.2em}
+
+/* anniversary */
+.anniv .read p{text-indent:0;text-align:center}
+.cal{--cw:clamp(34px,8vw,56px);display:grid;grid-template-columns:auto auto;gap:10px 16px;justify-content:center;align-items:center;margin:2em 0}
+.cal-y{font:700 12px var(--sans);letter-spacing:.1em;color:var(--text-2)}
+.cells{width:calc(7*var(--cw));overflow:hidden}.track{display:flex}
+.track span{flex:0 0 var(--cw);height:var(--cw);display:grid;place-items:center;position:relative;font:clamp(19px,2.4vw,24px) var(--latin);color:rgba(223,229,238,.5);font-variant-numeric:lining-nums}
+.track.head span{height:auto;font:13px var(--serif);color:var(--text-2)}
+.hit{color:var(--cream)!important}.hit::after{content:"";position:absolute;inset:12%;border-radius:50%;border:1px solid var(--gold)}
+.shift{transform:translateX(calc(-1*var(--cw)));transition:transform 1.9s cubic-bezier(.65,0,.25,1) .8s}.in .shift{transform:none}
+.twomoons{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin:5em 0 1em;text-align:center}
+.twomoons .moon{width:clamp(120px,18vw,180px);margin:0 auto 22px}
+.twomoons b{display:block;font-weight:600;font-size:15px;letter-spacing:.16em;color:var(--cream)}
+.twomoons span{display:block;margin-top:8px;font-size:14px;color:var(--text-2)}
+.twomoons q{display:block;quotes:none;margin-top:14px;font:17px/1.8 var(--kai);color:var(--gold)}
+.since{margin-top:6em;text-align:center;font:700 13px var(--sans);letter-spacing:.4em;color:var(--gold)}
+.since b{display:block;margin-top:14px;font:400 clamp(70px,12vw,120px)/1 var(--latin);color:var(--cream);letter-spacing:0;font-variant-numeric:lining-nums}
+
+@media (max-width:640px){.hero .words{left:auto;right:16px;top:7vh;gap:8px}.hero h1{font-size:62px}.hero .sub{font-size:13px;padding-top:2.4em}.hero .stamp-date{display:none}.twomoons{gap:16px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="is-locked">
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main class="lock" id="lock">
+  <div class="bokeh" aria-hidden="true"></div>
+  <div class="board" role="region" aria-label="发车牌">
+    <div class="hd"><span>静安寺站</span><span class="lines" aria-hidden="true"><span class="badge" style="--c:#c9d0dc">共</span><span class="badge" style="--c:#e0645a">1</span><span class="badge" style="--c:#5f95db">2</span><span class="badge" style="--c:#e3b65c">3</span><span class="badge" style="--c:#9d93e6">4</span></span></div>
+    <div class="r"><span>下一班</span><b>人月圆时</b></div>
+    <div class="r"><span>开往</span><b>分岔口 → Z</b></div>
+    <div class="r"><span>发车</span><b>2026-12-05 00:00</b></div>
+    <div class="r big" id="count-row"><span>还有</span><b id="cdv" role="timer">--天 --:--:--</b></div>
+    <div class="r big" id="state-row" hidden><span>状态</span><b id="state" aria-live="polite"></b></div>
+    <button type="button" id="go" hidden>刷票进站</button>
+    <p class="poem">假作真时真亦假，真作假时假亦真。</p>
+    <noscript><p class="poem">这班车需要 JavaScript 才能进站。</p></noscript>
+  </div>
+  <a class="lock-home" href="/">nazajtang.work</a>
+</main>
+
+<div id="app" hidden></div>
+<nav class="dock"><a href="#map">线路图</a><a href="#fork">分岔口</a></nav>
+
+<script>
+/* ---------- engine: parses the story markup, renders it, routes between pages ----------
+   Markup: @front / @ui  key: value · @common title · @line n | name | sub | quote | src | choice
+   ## heading · <<  >>  (左/右 split, closed by *** or next heading) · *** divider · ~ poem line
+   > memory · - claim | verdict · [note title] … [/note] · [draft] … [/draft] · [photo:name caption]
+   [letter] … sign: … · end · [fork] · {mark} paragraph */
+(function(){
+'use strict';
+var R=window.RYMY={};
+R.UNLOCK=Date.UTC(2026,11,4,16,0,0); // 2026-12-05 00:00 Beijing
+R.PHOTOS={night:{src:'',alt:'',moon:[1163,374],w:1440,h:1080},temple:{src:'',alt:'',w:1440,h:1080}}; // filled from the sealed payload
+var RAD=Math.PI/180;
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+R.text=function(s){return esc(s).replace(/(^|[^A-Za-z])Z(?![A-Za-z])/g,'$1<span class="z">Z</span>')};
+R.len=function(s){return Array.from(s.replace(/\s/g,'')).length};
+R.parse=function(src){
+  var doc={front:{},ui:{},parts:[]},part=null,sec=null,base=null,cur=null,split=null,stack=[];
+  src.split('\n').forEach(function(raw){
+    var l=raw.trim(),m,f;
+    if(!l)return;
+    if(l==='@front'||l==='@ui'){part=l.slice(1);return}
+    if((part==='front'||part==='ui')&&(m=l.match(/^(\w+):\s*(.*)$/))){doc[part][m[1]]=m[2];return}
+    if((m=l.match(/^@common\s+(.*)$/))){part={id:'common',kind:'common',title:m[1],sections:[]};doc.parts.push(part);return}
+    if((m=l.match(/^@line\s+(.*)$/))){f=m[1].split('|').map(function(s){return s.trim()});
+      part={id:'l'+f[0],kind:'line',n:+f[0],num:'一二三四'.charAt(+f[0]-1),name:f[1],sub:f[2],quote:f[3],src:f[4],choice:f[5],sections:[]};doc.parts.push(part);return}
+    if((m=l.match(/^##\s+(.*)$/))){split=null;stack=[];sec={title:m[1],items:[]};part.sections.push(sec);base=cur=sec.items;return}
+    if(l==='<<'){if(!split){split={t:'split',left:[],right:[]};base.push(split)}cur=split.left;return}
+    if(l==='>>'){cur=split.right;return}
+    if(l==='***'){if(split){split=null;cur=base}cur.push({t:'hr'});return}
+    if((m=l.match(/^\[note\s+(.*)\]$/))){var n={t:'note',title:m[1],items:[]};cur.push(n);stack.push(cur);cur=n.items;return}
+    if(l==='[draft]'){var d={t:'draft',items:[]};cur.push(d);stack.push(cur);cur=d.items;return}
+    if(l==='[/note]'||l==='[/draft]'){cur=stack.pop();return}
+    if(l==='[letter]'){var lt={t:'letter',items:[]};base.push(lt);cur=lt.items;return}
+    if((m=l.match(/^sign:\s*(.*)$/))){base.push({t:'sign',text:m[1]});cur=base;return}
+    if(l==='end'){base.push({t:'end'});return}
+    if(l==='[fork]'){cur.push({t:'fork'});return}
+    if((m=l.match(/^\[photo(?::(\w+))?\s+(.*)\]$/))){cur.push({t:'photo',name:m[1]||'night',caption:m[2]});return}
+    if((m=l.match(/^~\s+(.*)$/))){cur.push({t:'poem',text:m[1]});return}
+    if((m=l.match(/^>\s+(.*)$/))){cur.push({t:'quote',text:m[1]});return}
+    if((m=l.match(/^-\s+(.*?)\s*\|\s*(.*)$/))){cur.push({t:'check',claim:m[1],verdict:m[2]});return}
+    if((m=l.match(/^\{(\w+)\}\s*(.*)$/))){cur.push({t:'p',mark:m[1],text:m[2]});return}
+    cur.push({t:'p',text:l});
+  });
+  doc.common=doc.parts[0];doc.lines=doc.parts.slice(1);
+  doc.common.fork=doc.common.sections.filter(function(s){return s.title==='分岔口'})[0];
+  doc.common.reading=doc.common.sections.filter(function(s){return s.title!=='分岔口'});
+  return doc;
+};
+R.items=function(items){
+  var h='',i=0;
+  while(i<items.length){
+    var it=items[i];
+    if(it.t==='check'){var g=[];while(i<items.length&&items[i].t==='check')g.push(items[i++]);
+      h+='<ul class="checks">'+g.map(function(c){var v=/^真的/.test(c.verdict)?'true':/^假的/.test(c.verdict)?'false':'other';
+        return '<li class="v-'+v+'"><span class="claim">'+R.text(c.claim)+'</span><span class="verdict">'+R.text(c.verdict)+'</span></li>'}).join('')+'</ul>';continue}
+    h+=R.item(it);i++;
+  }
+  return h;
+};
+R.item=function(it){
+  switch(it.t){
+    case 'p':var c=[];if(it.mark)c.push('m-'+it.mark);if(R.len(it.text)<=14)c.push('short');
+      return '<p'+(c.length?' class="'+c.join(' ')+'"':'')+(it.mark?' data-mark="'+it.mark+'"':'')+'>'+R.text(it.text)+'</p>';
+    case 'hr':return '<div class="hr" role="separator"><i></i><i></i><i></i></div>';
+    case 'poem':return '<p class="poem-line">'+R.text(it.text)+'</p>';
+    case 'quote':return '<blockquote class="memory">'+R.text(it.text)+'</blockquote>';
+    case 'note':return '<aside class="note"><b class="note-t">'+R.text(it.title)+'</b>'+R.items(it.items)+'</aside>';
+    case 'draft':return '<div class="draft">'+R.items(it.items)+'</div>';
+    case 'split':return '<div class="split"><div class="side side-l"><div class="side-t"><span>左</span></div>'+R.items(it.left)+
+      '</div><div class="side side-r"><div class="side-t"><span>右</span></div>'+R.items(it.right)+'</div></div>';
+    case 'letter':var first=it.items[0],isTo=first&&first.t==='p'&&first.text==='Z，';
+      return '<div class="letter">'+(isTo?'<p class="to"><span class="z">Z</span>，</p>':'')+R.items(isTo?it.items.slice(1):it.items)+'</div>';
+    case 'sign':return '<p class="sign">'+R.text(it.text)+'</p>';
+    case 'end':return '<div class="the-end"><span class="fin">完</span><a class="back" href="#fork">回到分岔口，换一条路</a></div>';
+    case 'fork':return '<div class="fork-slot" id="fork-slot"></div>';
+    case 'photo':var ph=R.PHOTOS[it.name];return '<figure class="photo photo-'+it.name+'"><div class="ph"><img src="'+ph.src+'" alt="'+esc(ph.alt)+'" width="'+ph.w+'" height="'+ph.h+'" decoding="async"></div><figcaption>'+R.text(it.caption)+'</figcaption></figure>';
+  }
+  return '';
+};
+R.heading=function(t){var p=t.split(' · ');
+  return p.length>1?'<span class="h-n">'+R.text(p[0])+'</span><span class="h-dot">·</span><span class="h-t">'+R.text(p.slice(1).join(' · '))+'</span>':'<span class="h-t">'+R.text(t)+'</span>'};
+R.section=function(part,sec,i){return '<section class="sec" id="'+part.id+'-'+i+'"><h2 class="sec-h">'+R.heading(sec.title)+'</h2>'+R.items(sec.items)+'</section>'};
+function countChars(items){var n=0;items.forEach(function(it){if(it.text)n+=R.len(it.text);if(it.claim)n+=R.len(it.claim+it.verdict);
+  ['items','left','right'].forEach(function(k){if(it[k])n+=countChars(it[k])})});return n}
+R.minutes=function(secs){var n=0;secs.forEach(function(s){n+=countChars(s.items)});return Math.max(1,Math.round(n/420))};
+R.visited=function(){try{return JSON.parse(localStorage.getItem('rymy-v')||'[]')}catch(e){return []}};
+R.visit=function(id){var v=R.visited();if(v.indexOf(id)<0){v.push(id);try{localStorage.setItem('rymy-v',JSON.stringify(v))}catch(e){}}};
+R.start=function(onRoute){
+  function go(){
+    var id=location.hash.slice(1)||'cover',el=document.getElementById(id);
+    if(!el||!el.closest('[data-route]')){id='cover';el=document.getElementById('cover')}
+    var route=el.closest('[data-route]'),name=route.getAttribute('data-route');
+    document.querySelectorAll('[data-route]').forEach(function(r){r.hidden=r!==route});
+    if(el===route)window.scrollTo({top:0,behavior:'instant'});else el.scrollIntoView({behavior:'instant'});
+    if(/^l\d$/.test(name))R.visit(name);
+    document.body.setAttribute('data-page',name);
+    if(onRoute)onRoute(name,el);
+  }
+  addEventListener('hashchange',go);go();
+};
+R.onEnter=function(els,fn,margin){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){fn(e.target);io.unobserve(e.target)}})},{rootMargin:margin||'0px 0px -12% 0px'});
+  Array.prototype.forEach.call(els,function(el){io.observe(el)});
+};
+R.onCross=function(els,fn,at){ /* fn(el,isAbove) when el crosses a line at `at` of the viewport height */
+  els=Array.prototype.slice.call(els);
+  function check(){var y=innerHeight*(at||.55);els.forEach(function(el){if(!el.offsetParent)return;var above=el.getBoundingClientRect().top<y;
+    if(above!==el._above){el._above=above;fn(el,above)}})}
+  addEventListener('scroll',check,{passive:true});addEventListener('hashchange',function(){setTimeout(check,50)});setTimeout(check,50);
+  return check;
+};
+R.elong=function(t){ /* sun–moon elongation from low-precision longitudes, good to a fraction of a degree */
+  var d=(t-Date.UTC(2000,0,1,12))/864e5;
+  var M=(357.5291+0.98560028*d)*RAD,ls=280.4665+0.98564736*d+1.9148*Math.sin(M)+0.02*Math.sin(2*M);
+  var D=(297.8502+12.19074912*d)*RAD,Mp=(134.9634+13.06499295*d)*RAD,F=(93.2721+13.22935024*d)*RAD;
+  var lm=218.3165+13.17639648*d+6.2886*Math.sin(Mp)+1.274*Math.sin(2*D-Mp)+0.6583*Math.sin(2*D)+0.2136*Math.sin(2*Mp)
+    -0.1851*Math.sin(M)-0.1143*Math.sin(2*F)+0.0588*Math.sin(2*D-2*Mp)+0.0572*Math.sin(2*D-M-Mp)+0.0533*Math.sin(2*D+Mp);
+  return((lm-ls)%360+360)%360;
+};
+var mid=0;
+R.moon=function(t){
+  var e=R.elong(t),c=Math.cos(e*RAD),k=(1-c)/2,id='mn'+(mid++);
+  var lit='M0,-50A50,50 0 0 1 0,50A'+(Math.abs(c)*50).toFixed(2)+',50 0 0 '+(k<.5?0:1)+' 0,-50Z';
+  var maria='<g fill="#8b93a5" opacity=".22" filter="url(#'+id+'b)">'+[[-16,-18,15,11],[7,-22,8,7],[15,-6,10,8],[33,-12,6,6],[25,8,7,6],[-10,20,9,7],[-30,2,12,18],[17,16,5,5]]
+    .map(function(m){return '<ellipse cx="'+m[0]+'" cy="'+m[1]+'" rx="'+m[2]+'" ry="'+m[3]+'"/>'}).join('')+'</g>';
+  return {k:k,e:e,svg:'<svg viewBox="-60 -60 120 120" aria-hidden="true"><defs><radialGradient id="'+id+'g" cx="42%" cy="40%" r="65%"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#c9ccd6"/></radialGradient>'+
+    '<clipPath id="'+id+'c"><path d="'+lit+'"'+(e<180?'':' transform="scale(-1,1)"')+'/></clipPath><filter id="'+id+'b"><feGaussianBlur stdDeviation="2.4"/></filter></defs>'+
+    '<circle r="50" fill="#1a2138" fill-opacity=".8"/><g clip-path="url(#'+id+'c)"><circle r="50" fill="url(#'+id+'g)"/>'+maria+'</g></svg>'};
+};
+R.NIGHT_2025=Date.parse('2025-12-05T13:00:00Z'); // that Friday, 21:00 Shanghai
+R.NIGHT_2026=Date.parse('2026-12-04T19:00:00Z'); // this year, 03:00 Shanghai, after moonrise
+R.pad=function(n){return n<10?'0'+n:''+n};
+R.since=function(el,fmt){var t0=Date.parse('2025-12-05T00:00:00+08:00');function f(){var s=Math.max(0,Math.floor((Date.now()-t0)/1000));el.innerHTML=fmt(Math.floor(s/86400))}f();setInterval(f,1000)};
+R.chars=function(el){ /* wrap each character in <span class="ch"> for per-letter effects */
+  var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[],n;while((n=walker.nextNode()))nodes.push(n);
+  nodes.forEach(function(t){var f=document.createDocumentFragment();Array.from(t.nodeValue).forEach(function(ch){var s=document.createElement('span');s.className='ch';s.textContent=ch;f.appendChild(s)});t.parentNode.replaceChild(f,t)});
+  return el.querySelectorAll('.ch');
+};
+})();
+</script>
+
+<script>
+(function(){
+'use strict';
+var R=RYMY,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var COL={common:'#c9d0dc',l1:'#e0645a',l2:'#5f95db',l3:'#e3b65c',l4:'#9d93e6'};
+var FULL=R.NIGHT_2025,THIN=R.NIGHT_2026,doc,F,UI;
+function short(t){var p=t.split(' · ');return p.length>1?p.slice(1).join(' · '):t}
+function badge(id,txt){return '<span class="badge" style="--c:'+COL[id]+'">'+txt+'</span>'}
+
+/* ---------- snow that can be stopped (falls on the sealed screen too) ---------- */
+var snow=(function(){var cv=document.getElementById('snow'),cx=cv.getContext('2d'),W=0,H=0,fl=[],frozen=false;
+  function mk(any){return{x:Math.random()*W,y:any?Math.random()*H:-8,r:.6+Math.random()*2,s:.3+Math.random()*.7,w:Math.random()*6.28,a:.3+Math.random()*.5}}
+  function size(){var d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);var n=Math.round(Math.min(110,W*H/11000));while(fl.length<n)fl.push(mk(true));fl.length=n}
+  function frame(){cx.clearRect(0,0,W,H);for(var i=0;i<fl.length;i++){var f=fl[i];if(!frozen){f.y+=f.s*(.55+f.r*.32);f.w+=.012;f.x+=Math.sin(f.w)*.3;if(f.y>H+8){fl[i]=mk(false);continue}}
+    cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fillStyle='rgba(240,244,252,'+(frozen?Math.min(1,f.a+.3):f.a).toFixed(2)+')';cx.fill()}requestAnimationFrame(frame)}
+  if(!reduce){size();addEventListener('resize',size);requestAnimationFrame(frame)}
+  return{freeze:function(v){frozen=v}}})();
+
+/* ---------- art: the gold roof and the four moons ---------- */
+var rid=0,pm=0;
+function inner(svg){return svg.replace(/^<svg[^>]*>|<\/svg>$/g,'')}
+function tiles(x0,x1,yt,b0,b1,yb,n){var p='';for(var i=1;i<n;i++){var t=i/n;p+='M'+(x0+(x1-x0)*t).toFixed(1)+','+yt+'L'+(b0+(b1-b0)*t).toFixed(1)+','+yb}return p}
+function roof(){var id='r'+(rid++),G='url(#'+id+'g)',up='M232,100L368,100C392,118 420,134 452,140C462,141 470,137 477,129C475,142 466,152 452,155L148,155C134,152 125,142 123,129C130,137 138,141 148,140C180,134 208,118 232,100Z',
+  lo='M168,195L432,195C462,211 500,225 548,231C560,232 570,227 579,218C577,233 566,243 548,246L52,246C34,243 23,233 21,218C30,227 40,232 52,231C100,225 138,211 168,195Z';
+  var s='<svg viewBox="0 0 600 334"><defs><linearGradient id="'+id+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1bb"/><stop offset=".42" stop-color="#e6bb59"/><stop offset="1" stop-color="#8d5f1c"/></linearGradient><linearGradient id="'+id+'w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d22"/><stop offset="1" stop-color="#140e16"/></linearGradient><radialGradient id="'+id+'l" cx="50%" cy="60%" r="70%"><stop offset="0" stop-color="#ffe2a0"/><stop offset="1" stop-color="#d8913a"/></radialGradient><clipPath id="'+id+'u"><path d="'+up+'"/></clipPath><clipPath id="'+id+'o"><path d="'+lo+'"/></clipPath></defs>';
+  s+='<rect x="86" y="246" width="428" height="72" fill="url(#'+id+'w)"/><rect x="86" y="246" width="428" height="7" fill="#7a5420"/>';
+  for(var i=0;i<9;i++){var cx=96+i*50.5;s+='<rect x="'+(cx-3).toFixed(1)+'" y="253" width="6" height="65" fill="#9c6e28"/>';if(i<8){var m=i>=3&&i<=4;s+='<rect x="'+(cx+6).toFixed(1)+'" y="'+(m?262:270)+'" width="38.5" height="'+(m?56:30)+'" fill="url(#'+id+'l)" opacity="'+(m?.85:.32)+'"/>'}}
+  s+='<rect x="58" y="318" width="484" height="16" fill="#241a24"/><path d="'+lo+'" fill="'+G+'"/><path clip-path="url(#'+id+'o)" d="'+tiles(168,432,195,52,548,246,30)+'" stroke="#6f4813" stroke-width=".9" opacity=".38" fill="none"/>';
+  s+='<rect x="176" y="155" width="248" height="40" fill="url(#'+id+'w)"/>';for(i=0;i<7;i++){cx=184+i*38.7;s+='<rect x="'+(cx-2.5).toFixed(1)+'" y="161" width="5" height="34" fill="#9c6e28"/>';if(i<6)s+='<rect x="'+(cx+6).toFixed(1)+'" y="168" width="27" height="20" fill="url(#'+id+'l)" opacity=".55"/>'}
+  s+='<path d="'+up+'" fill="'+G+'"/><path clip-path="url(#'+id+'u)" d="'+tiles(232,368,100,148,452,155,22)+'" stroke="#6f4813" stroke-width=".9" opacity=".38" fill="none"/>';
+  s+='<path d="M227,92H373L369,101H231Z" fill="'+G+'"/><path d="M228,93C219,91 214,83 219,75C222,83 228,86 234,92Z" fill="'+G+'"/><path d="M372,93C381,91 386,83 381,75C378,83 372,86 366,92Z" fill="'+G+'"/><path d="M289,92H311L307,85H293Z" fill="'+G+'"/><path d="M300,42C305,53 309,62 309,71C309,79 305,84 300,88C295,84 291,79 291,71C291,62 295,53 300,42Z" fill="'+G+'"/><circle cx="300" cy="36" r="4.6" fill="'+G+'"/>';
+  return s+'</svg>'}
+function paperMoon(){var k='pm'+(pm++);return '<svg viewBox="-62 -82 124 144" aria-hidden="true"><line x1="0" y1="-82" x2="0" y2="-50" stroke="#c9b48c" stroke-width="1"/>'+
+  '<defs><clipPath id="'+k+'L"><rect x="-60" y="-60" width="60" height="120"/></clipPath><clipPath id="'+k+'R"><rect x="0" y="-60" width="60" height="120"/></clipPath></defs>'+
+  '<g clip-path="url(#'+k+'L)"><circle r="50" fill="#efe3c6"/><path d="M-50 0h50M-35-36 0 0M-35 36 0 0" stroke="#d8c7a0" stroke-width=".8"/><circle r="50" fill="none" stroke="#d8c7a0" stroke-dasharray="2 3"/></g>'+
+  '<g clip-path="url(#'+k+'R)"><svg x="-60" y="-60" width="120" height="120" viewBox="-60 -60 120 120">'+inner(R.moon(FULL).svg)+'</svg></g><line x1="0" y1="-52" x2="0" y2="52" stroke="rgba(255,255,255,.25)" stroke-dasharray="2 3"/></svg>'}
+function doubtMoon(){return '<svg viewBox="-62 -62 124 124" aria-hidden="true"><circle r="50" fill="rgba(246,239,220,.06)" stroke="#e6cf9c" stroke-width="1.3" stroke-dasharray="5 6"/><path d="M-26-14c10-16 40-12 38 8-2 14-18 14-18 30" fill="none" stroke="#e6cf9c" stroke-width="2.4" stroke-linecap="round" opacity=".9"/><circle cx="-6" cy="34" r="2.6" fill="#e6cf9c"/></svg>'}
+function roofMoon(){return '<svg viewBox="0 0 160 150" aria-hidden="true"><svg x="52" y="6" width="56" height="56" viewBox="-60 -60 120 120">'+inner(R.moon(FULL).svg)+'</svg><svg x="-4" y="52" width="168" height="93.5" viewBox="0 0 600 334">'+inner(roof())+'</svg></svg>'}
+function thinMoon(){return '<svg viewBox="0 0 160 150" aria-hidden="true"><svg x="92" y="4" width="46" height="46" viewBox="-60 -60 120 120">'+inner(R.moon(THIN).svg)+'</svg><svg x="-4" y="52" width="168" height="93.5" viewBox="0 0 600 334" opacity=".85">'+inner(roof())+'</svg></svg>'}
+var ART={l1:paperMoon,l2:doubtMoon,l3:roofMoon,l4:thinMoon};
+var ARTBOX={l1:'-62 -82 124 144',l2:'-62 -62 124 124',l3:'0 0 160 150',l4:'0 0 160 150'};
+
+/* ---------- the night map ---------- */
+function mapSVG(){
+  var W=1400,H=720,cy=330,X0=400,TX=1290,ys={l1:110,l2:250,l3:410,l4:560},v=R.visited(),trunk=[70,180,290];
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="故事线路图：共同开头经分岔口分成四条线，最后都开到 Z"><defs><filter id="gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
+    '<radialGradient id="mz" cx="42%" cy="40%" r="65%"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#cdd1db"/></radialGradient><radialGradient id="mh"><stop offset="0" stop-color="rgba(246,239,220,.35)"/><stop offset="1" stop-color="rgba(246,239,220,0)"/></radialGradient></defs>';
+  s+='<path d="M'+trunk[0]+','+cy+'H'+X0+'" stroke="'+COL.common+'" stroke-width="8" stroke-linecap="round" fill="none" filter="url(#gl)"/>';
+  doc.lines.forEach(function(p){
+    var y=ys[p.id],d=Math.abs(y-cy),xa=X0+d,xb=TX-d,c=COL[p.id],n=p.sections.length,pts=[];
+    for(var i=0;i<n;i++)pts.push(xa+60+(xb-xa-120)*(n===1?.5:i/(n-1)));
+    var path='M'+X0+','+cy+'L'+xa+','+y+'H'+xb+'L'+TX+','+cy;
+    if(p.id==='l1'){var xm=pts[3];
+      s+='<clipPath id="cl1a"><rect x="0" y="0" width="'+xm+'" height="'+H+'"/></clipPath><clipPath id="cl1b"><rect x="'+xm+'" y="0" width="'+W+'" height="'+H+'"/></clipPath>'+
+        '<g clip-path="url(#cl1a)" filter="url(#gl)"><path d="'+path+'" transform="translate(0,-5)" stroke="'+c+'" stroke-width="4.5" fill="none"/><path d="'+path+'" transform="translate(0,5)" stroke="'+c+'" stroke-width="4.5" stroke-dasharray="10 5" fill="none"/></g>'+
+        '<path clip-path="url(#cl1b)" d="'+path+'" stroke="'+c+'" stroke-width="8" fill="none" stroke-linejoin="round" filter="url(#gl)"/>';
+    } else s+='<path d="'+path+'" stroke="'+c+'" stroke-width="8" fill="none" stroke-linejoin="round" filter="url(#gl)"/>';
+    var above=y<cy,bx=(pts[0]+pts[1])/2,li=p.n-1;
+    s+='<a href="#'+p.id+'"><circle cx="'+bx+'" cy="'+y+'" r="15" fill="'+c+'"/><text x="'+bx+'" y="'+(y+6)+'" fill="#0b1020" font-size="16" font-weight="900" text-anchor="middle">'+p.n+'</text></a>';
+    pts.forEach(function(x,i){var ty=y+(above?-18:30);
+      s+='<a href="#'+p.id+'-'+i+'"><circle class="st" cx="'+x+'" cy="'+y+'" r="8" fill="#0b1020" stroke="'+c+'" stroke-width="4"/>'+
+        '<text x="'+x+'" y="'+ty+'" font-size="13" font-weight="700" fill="#97a3b6" transform="rotate('+(above?-32:32)+' '+x+' '+ty+')">'+R.text(short(p.sections[i].title))+'</text></a>'});
+    s+='<a href="#'+p.id+'"><g transform="translate(34 '+(462+li*58)+')"><rect width="36" height="36" rx="9" fill="'+c+'"/><text x="18" y="25" fill="#0b1020" font-size="19" font-weight="900" text-anchor="middle">'+p.n+'</text>'+
+      '<svg x="46" y="-4" width="44" height="44" viewBox="'+ARTBOX[p.id]+'">'+inner(ART[p.id]())+'</svg>'+
+      '<text x="100" y="25" font-family="Ma Shan Zheng,KaiTi,serif" font-size="24" fill="#f6efdc">'+R.text(p.name)+(v.indexOf(p.id)>=0?' ✓':'')+'</text></g></a>';
+  });
+  doc.common.reading.forEach(function(sec,i){var x=trunk[i];
+    s+='<a href="#common-'+i+'"><circle class="st" cx="'+x+'" cy="'+cy+'" r="9" fill="#0b1020" stroke="'+COL.common+'" stroke-width="4"/><text x="'+x+'" y="'+(cy+36)+'" font-size="14" font-weight="700" fill="#c9d0dc" text-anchor="middle">'+R.text(short(sec.title))+'</text></a>'});
+  s+='<text x="70" y="'+(cy-30)+'" font-size="13" font-weight="900" fill="#d6b25e" letter-spacing="4">'+R.text(doc.common.title)+'</text>';
+  s+='<a href="#fork"><circle cx="'+X0+'" cy="'+cy+'" r="19" fill="#0b1020" stroke="#f6efdc" stroke-width="6" filter="url(#gl)"/><text x="'+(X0-62)+'" y="'+(cy+48)+'" font-size="16" font-weight="900" fill="#f6efdc">分岔口 · 换乘</text></a>';
+  s+='<circle cx="'+TX+'" cy="'+cy+'" r="70" fill="url(#mh)"/><circle cx="'+TX+'" cy="'+cy+'" r="30" fill="url(#mz)" stroke="#f6efdc" stroke-width="3"/><text x="'+TX+'" y="'+(cy+11)+'" font-family="Cormorant Garamond,serif" font-size="32" font-style="italic" font-weight="600" fill="#c3463b" text-anchor="middle">Z</text>'+
+    '<text x="'+TX+'" y="'+(cy+60)+'" font-size="13" font-weight="700" fill="#97a3b6" text-anchor="middle">终点 · '+R.text(UI.terminal||'')+'</text>';
+  s+='<a href="#anniv"><path d="M'+TX+','+(cy+70)+'V'+(H-50)+'" stroke="#c9d0dc" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/><circle cx="'+TX+'" cy="'+(H-40)+'" r="9" fill="#0b1020" stroke="#c9d0dc" stroke-width="4"/><text x="'+(TX-24)+'" y="'+(H-35)+'" font-size="14" font-weight="700" fill="#c9d0dc" text-anchor="end">一周年</text></a>';
+  return s+'</svg>';
+}
+function mobileMap(){var v=R.visited();
+  return '<div class="mtrunk">'+doc.common.reading.map(function(sec,i){return '<a href="#common-'+i+'">'+R.text(sec.title)+'</a>'}).join('')+'<a class="x" href="#fork">分岔口 · 换乘</a></div>'+
+    doc.lines.map(function(p){return '<a class="mline" href="#'+p.id+'" style="--c:'+COL[p.id]+'">'+badge(p.id,p.n)+'<span class="ic">'+ART[p.id]()+'</span><span class="nm">'+R.text(p.name)+(v.indexOf(p.id)>=0?' ✓':'')+'</span><span class="z">→ Z</span><span class="dots">'+p.sections.map(function(){return '<b></b>'}).join('<i></i>')+'</span><span class="q">「'+R.text(p.choice)+'」</span></a>'}).join('')+
+    '<a class="mline" href="#anniv" style="--c:#c9d0dc">'+badge('common','◎')+'<span></span><span class="nm">一周年</span><span class="z">2025 — 2026</span></a>';
+}
+
+/* ---------- mount: build the whole story once the payload is open ---------- */
+function mount(payload){
+  R.PHOTOS.night.src=payload.photos.night;R.PHOTOS.temple.src=payload.photos.temple;
+  doc=R.parse(payload.story);F=doc.front;UI=doc.ui;
+  R.PHOTOS.night.alt=UI.night_alt||'';R.PHOTOS.temple.alt=UI.temple_alt||'';
+  var app=document.getElementById('app'),T=R.text,h='';
+  h+='<section data-route="cover" id="cover"><div class="hero" id="hero"><img class="shot" id="shot" src="'+R.PHOTOS.night.src+'" alt="'+T(R.PHOTOS.night.alt)+'"><div class="veil"></div><div class="glow" id="glow"></div>'+
+    '<div class="words"><h1>'+T(F.title)+'</h1><p class="sub">'+T(F.subtitle)+'</p></div><span class="stamp-date">2025 · 12 · 05 · 静安寺</span>'+
+    '<a class="enter" href="#map">'+badge('common','共')+doc.lines.map(function(p){return badge(p.id,p.n)}).join('')+'<span class="t">进站 ↓</span></a></div>'+
+    '<div class="mapwrap" id="map"><div class="k">线路图</div><h2>'+T(F.subtitle)+'</h2><p class="epi">'+T(F.epigraph)+'<small>——'+T(F.epigraph_src)+'</small></p><p class="how">'+T(F.reading)+'</p><div class="map" id="svgmap"></div><div class="mmap" id="mmap"></div></div></section>';
+  h+='<section data-route="common" id="common"><div class="read">';doc.common.reading.forEach(function(sec,i){h+=R.section(doc.common,sec,i)});h+='<a class="next" href="#fork">'+badge('common','◎')+'下一站 · 分岔口</a></div></section>';
+  h+='<section data-route="fork" id="fork"><div class="read">'+R.section({id:'fork'},doc.common.fork,0)+'</div></section>';
+  doc.lines.forEach(function(p){
+    h+='<section data-route="'+p.id+'" id="'+p.id+'"><header class="platform"><div class="art">'+ART[p.id]()+'</div><div class="band"><div class="k">线'+p.num+' · 本线开往 Z</div><h2>'+T(p.name)+'</h2><p class="s">'+T(p.sub)+'</p>'+
+      '<div class="ends"><span>首站 · '+T(short(p.sections[0].title))+'</span><span>'+p.sections.length+' 站 · 约 '+R.minutes(p.sections)+' 分钟</span><span>终点 · Z</span></div></div>'+
+      '<div class="epi"><q>'+T(p.quote)+'</q><small>——'+T(p.src)+'</small></div></header><div class="read">';
+    p.sections.forEach(function(sec,i){h+=R.section(p,sec,i)});h+='<div class="after"><a href="#map">回到线路图</a> · <a href="#anniv">一周年 →</a></div></div></section>';
+  });
+  h+='<section data-route="anniv" id="anniv" class="anniv"><div class="read"><section class="sec"><h2 class="sec-h"><span class="h-n">2025 — 2026</span><span class="h-t">一周年</span></h2>'+
+    '<p>'+T(UI.anniv_1||'')+'<br>'+T(UI.anniv_2||'')+'</p><div class="cal" id="cal"></div>'+
+    '<div class="twomoons"><div><div class="moon">'+R.moon(FULL).svg+'</div><b>'+T(UI.moon1_t||'')+'</b><span>'+T(UI.moon1||'')+'</span><q>'+T(UI.quote1||'')+'</q></div>'+
+    '<div><div class="moon">'+R.moon(THIN).svg+'</div><b>'+T(UI.moon2_t||'')+'</b><span>'+T(UI.moon2||'')+'</span><q>'+T(UI.quote2||'')+'</q></div></div>'+
+    '<div class="since">那个周五之后，已经过去<b id="since"></b></div><div class="the-end"><a class="back" href="#map">回到线路图</a></div></section></div></section>';
+  app.innerHTML=h;app.hidden=false;
+  document.getElementById('svgmap').innerHTML=mapSVG();document.getElementById('mmap').innerHTML=mobileMap();
+
+  /* station signs: badge + "下一站" */
+  function signs(part,root,txt){root.querySelectorAll('.sec').forEach(function(sec,i){var h2=sec.querySelector('.sec-h');if(!h2)return;h2.insertAdjacentHTML('afterbegin','<span class="badge">'+txt+'</span>');
+    var nxt=part.sections[i+1];h2.insertAdjacentHTML('afterend','<span class="nextst">'+(nxt?'下一站 · '+T(short(nxt.title)):'本线终点 · Z')+'</span>')})}
+  signs({sections:doc.common.reading.concat([doc.common.fork])},document.getElementById('common'),'共');
+  document.querySelector('#fork .sec-h').insertAdjacentHTML('afterbegin','<span class="badge">◎</span>');
+  document.querySelector('#fork .sec-h').insertAdjacentHTML('afterend','<span class="nextst">换乘站 · 四条线在这里分开</span>');
+  document.querySelector('#anniv .sec-h').insertAdjacentHTML('afterbegin','<span class="badge">◎</span>');
+  doc.lines.forEach(function(p){signs(p,document.getElementById(p.id),p.n)});
+
+  /* transfers at the fork */
+  function fillFork(){var v=R.visited();document.getElementById('fork-slot').innerHTML='<div class="transfers">'+doc.lines.map(function(p){
+    return '<a href="#'+p.id+'" style="--c:'+COL[p.id]+'">'+(v.indexOf(p.id)>=0?'<span class="seen">已乘坐</span>':'')+badge(p.id,p.n)+'<span class="ic">'+ART[p.id]()+'</span><span class="nm">'+T(p.name)+'</span><span class="go">换乘 →</span><span class="q">'+T(p.choice)+'</span></a>'}).join('')+'</div>'}
+  fillFork();
+
+  /* station rails */
+  [{id:'common',titles:doc.common.reading.map(function(x){return short(x.title)})}].concat(doc.lines.map(function(p){return {id:p.id,titles:p.sections.map(function(x){return short(x.title)})}})).forEach(function(r){
+    var root=document.getElementById(r.id),secs=Array.prototype.slice.call(root.querySelectorAll('.sec'));
+    var nav=document.createElement('nav');nav.className='rail';nav.setAttribute('aria-label','本线站点');
+    nav.innerHTML=secs.map(function(sec,i){return '<a href="#'+sec.id+'"><i></i><span>'+T(r.titles[i]||'')+'</span></a>'}).join('');
+    root.appendChild(nav);
+    R.onCross(secs,function(){var k=-1;secs.forEach(function(x,i){if(x._above)k=i});nav.querySelectorAll('a').forEach(function(a,i){a.classList.toggle('done',i<k);a.classList.toggle('here',i===k)});nav.classList.toggle('on',k>=0)},.4);
+  });
+
+  /* every letter starts at the terminal: the moon */
+  document.querySelectorAll('.letter').forEach(function(l){l.insertAdjacentHTML('beforebegin','<div class="terminal"><b>Z</b>终点站</div>')});
+
+  /* 线一: the two nights, two tracks; they merge before 一月 */
+  var PAPER='<svg viewBox="-55 -75 110 130"><line x1="0" y1="-75" x2="0" y2="-50" stroke="#c9b48c"/><circle r="50" fill="#efe3c6"/></svg>';
+  document.querySelectorAll('#l1 .side-l .side-t').forEach(function(t){t.innerHTML='<i class="track"></i><div class="icon">'+PAPER+'</div><span>左</span><em>'+T(UI.side_l||'')+'</em>'});
+  document.querySelectorAll('#l1 .side-r .side-t').forEach(function(t){t.innerHTML='<i class="track"></i><div class="icon moon">'+R.moon(FULL).svg+'</div><span>右</span><em>'+T(UI.side_r||'')+'</em>'});
+  var merge=document.querySelector('#l1 p.m-merge');
+  if(merge)merge.closest('.sec').insertAdjacentHTML('afterbegin','<svg class="merge-art" viewBox="0 0 150 76" aria-hidden="true" style="filter:drop-shadow(0 0 6px #e0645a)"><path d="M24 0C24 38 75 36 75 76" stroke="#e0645a" stroke-width="4" fill="none"/><path d="M126 0C126 38 75 36 75 76" stroke="#e0645a" stroke-width="4" stroke-dasharray="10 5" fill="none"/></svg>');
+
+  /* 线二: stamps wobble at the lie; the deleted ending dissolves letter by letter */
+  R.onCross(document.querySelectorAll('#l2 p.m-lie'),function(el,above){if(above){var c=document.querySelector('#l2 .checks');if(!c)return;c.classList.remove('doubt');void c.offsetWidth;c.classList.add('doubt')}},.6);
+  var draft=document.querySelector('#l2 .draft');
+  if(draft){draft.insertAdjacentHTML('afterbegin','<span class="tag">本段已删除</span>');
+    var chs=Array.prototype.slice.call(R.chars(draft)).filter(function(c){return !c.closest('.tag')});
+    R.onCross(document.querySelectorAll('#l2 p.m-delete'),function(el,above){if(!above||draft.classList.contains('deleted'))return;draft.classList.add('deleted');
+      var i=chs.length;(function step(){for(var k=0;k<4&&i>0;k++)chs[--i].classList.add('gone');if(i>0)setTimeout(step,16)})()},.62)}
+
+  /* 线三: the bell — the platform clock stops and the snow hangs in the air; a petal pinned to the margin */
+  var fz=document.querySelector('#l3 p.m-freeze'),th=document.querySelector('#l3 p.m-thaw');
+  if(fz&&th){
+    fz.insertAdjacentHTML('beforebegin','<svg class="clock" id="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#0e1430" stroke="#e3b65c" stroke-width="3"/>'+
+      Array.from({length:12},function(_,i){var a=i*30*Math.PI/180;return '<line x1="'+(50+38*Math.sin(a)).toFixed(1)+'" y1="'+(50-38*Math.cos(a)).toFixed(1)+'" x2="'+(50+43*Math.sin(a)).toFixed(1)+'" y2="'+(50-43*Math.cos(a)).toFixed(1)+'" stroke="#f6efdc" stroke-width="2.5"/>'}).join('')+
+      '<line x1="50" y1="50" x2="50" y2="24" stroke="#f6efdc" stroke-width="4" stroke-linecap="round" transform="rotate(-150 50 50)"/><line x1="50" y1="50" x2="50" y2="15" stroke="#f6efdc" stroke-width="3" stroke-linecap="round" transform="rotate(10 50 50)"/>'+
+      '<g class="hand"><line x1="50" y1="58" x2="50" y2="12" stroke="#e0645a" stroke-width="2"/><circle cx="50" cy="12" r="3.5" fill="#e0645a"/></g><circle cx="50" cy="50" r="3" fill="#e0645a"/></svg>');
+    fz.insertAdjacentHTML('beforeend','<i class="ring"></i><i class="ring"></i>');
+    var clock=document.getElementById('clock');
+    R.onCross([fz,th],function(el,above){var hold=!!fz._above&&!th._above;snow.freeze(hold);clock.classList.toggle('stopped',hold);
+      if(el===fz&&above){fz.classList.remove('ringing');void fz.offsetWidth;fz.classList.add('ringing')}},.55);
+  }
+  var pin=document.createElement('div');pin.className='petal-pin';pin.innerHTML='<svg viewBox="0 0 30 40" aria-hidden="true"><path class="p" d="M15 39C5 30 1 20 4 11 7 3 13 1 15 6c2-5 8-3 11 5 3 9-1 19-11 28Z" fill="#c3463b"/><path class="crack" d="M15 8 13 18 16 26" stroke="#0b1020" stroke-width="1.2" fill="none"/></svg>';
+  document.getElementById('l3').appendChild(pin);
+  var marks=['petal','wilt','bloom'].map(function(m){return document.querySelector('#l3 p.m-'+m)}).filter(Boolean);
+  R.onCross(marks,function(){var st=marks.map(function(m){return !!m._above});pin.classList.toggle('on',!!st[0]);pin.classList.toggle('wilt',!!st[1]&&!st[2]);pin.classList.toggle('bloom',!!st[2])},.6);
+  var cres=document.querySelector('#l3 p.m-crescent');if(cres)cres.insertAdjacentHTML('afterend','<div class="inline-art">'+thinMoon()+'</div>');
+
+  /* 线四: memories come into focus; the empty sky; the ticket that never left the station */
+  R.onCross(document.querySelectorAll('#l4 .memory,#l4 .photo'),function(el,above){el.classList.toggle('near',above)},.78);
+  var sky=document.querySelector('#l4 p.m-emptysky');if(sky)sky.insertAdjacentHTML('afterend','<div class="inline-art">'+roof()+'</div>');
+  var tk=document.querySelector('#l4 p.m-ticket');
+  if(tk)tk.insertAdjacentHTML('afterend','<svg class="ticket" viewBox="0 0 340 210" role="img" aria-label="一张地铁单程票：进站 静安寺，出站 空白"><defs><linearGradient id="tk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c2547"/><stop offset="1" stop-color="#0e1430"/></linearGradient></defs>'+
+    '<rect x="1" y="1" width="338" height="208" rx="16" fill="url(#tk)" stroke="#9d93e6" stroke-opacity=".6"/><path d="M17 1H323A16 16 0 0 1 339 17V55H1V17A16 16 0 0 1 17 1Z" fill="#9d93e6"/>'+
+    '<text x="24" y="37" font-family="Noto Sans SC,sans-serif" font-size="20" font-weight="900" fill="#0b1020" letter-spacing="6">单程票</text><text x="316" y="36" font-family="Share Tech Mono,monospace" font-size="15" fill="#0b1020" text-anchor="end">NO. 1205</text>'+
+    '<text x="24" y="98" font-family="Noto Sans SC,sans-serif" font-size="13" font-weight="700" fill="#97a3b6">进站</text><text x="76" y="99" font-family="Noto Sans SC,sans-serif" font-size="20" font-weight="900" fill="#f6efdc">静安寺</text>'+
+    '<text x="24" y="140" font-family="Noto Sans SC,sans-serif" font-size="13" font-weight="700" fill="#97a3b6">出站</text><line x1="76" y1="136" x2="200" y2="136" stroke="#e0645a" stroke-width="2" stroke-dasharray="4 5"/>'+
+    '<text x="24" y="180" font-family="Noto Sans SC,sans-serif" font-size="13" font-weight="700" fill="#97a3b6">日期</text><line x1="76" y1="176" x2="200" y2="176" stroke="#3a4266" stroke-width="2" stroke-dasharray="4 5"/>'+
+    '<svg x="236" y="104" width="72" height="72" viewBox="-60 -60 120 120">'+inner(R.moon(THIN).svg)+'</svg></svg>');
+
+  /* anniversary: the calendar slides one cell; the day counter */
+  var Wk='一二三四五六日'.split('');
+  document.getElementById('cal').innerHTML='<span></span><div class="cells"><div class="track head">'+Wk.map(function(w){return '<span>'+w+'</span>'}).join('')+'</div></div><span class="cal-y">2025 · 12</span><div class="cells"><div class="track">'+[1,2,3,4,5,6,7].map(function(d){return '<span'+(d===5?' class="hit"':'')+'>'+d+'</span>'}).join('')+'</div></div><span class="cal-y">2026 · 12</span><div class="cells"><div class="track shift">'+['',1,2,3,4,5,6].map(function(d){return '<span'+(d===5?' class="hit"':'')+'>'+d+'</span>'}).join('')+'</div></div>';
+  R.onEnter([document.getElementById('cal')],function(el){el.classList.add('in')});
+  R.since(document.getElementById('since'),function(d){return d+'<small style="font:15px var(--serif);color:var(--text-2);margin-left:.3em">天</small>'});
+
+  /* cover photo layout + glow on the real moon */
+  var hero=document.getElementById('hero'),shot=document.getElementById('shot'),glow=document.getElementById('glow'),MX=R.PHOTOS.night.moon;
+  function layoutHero(){var w=hero.clientWidth,hh=hero.clientHeight,s,dw,dh,ox,oy;
+    if(w/hh<.9){s=Math.min(w*1.35,hh*.62*1440/1080)/1440;dw=1440*s;dh=1080*s;ox=(w-dw)*.42;oy=hh-dh-hh*.06}else{s=Math.max(w/1440,hh/1080);dw=1440*s;dh=1080*s;ox=(w-dw)/2;oy=(hh-dh)*.7}
+    shot.style.cssText='left:'+ox+'px;top:'+oy+'px;width:'+dw+'px;height:'+dh+'px';
+    glow.style.left=(ox+MX[0]*s)+'px';glow.style.top=(oy+MX[1]*s)+'px';glow.style.width=glow.style.height=Math.max(70,150*s)+'px'}
+  layoutHero();addEventListener('resize',layoutHero);
+
+  document.title=F.title;
+  R.start(function(name){if(name==='fork')fillFork();if(name==='cover'){document.getElementById('svgmap').innerHTML=mapSVG();document.getElementById('mmap').innerHTML=mobileMap();layoutHero()}snow.freeze(false)});
+}
+
+/* ---------- the lock: the story is only in sealed.json; the key appears at key.json on the day ---------- */
+var lock=document.getElementById('lock'),cdv=document.getElementById('cdv'),countRow=document.getElementById('count-row'),
+    stateRow=document.getElementById('state-row'),stateEl=document.getElementById('state'),go=document.getElementById('go');
+var key=null,preview=false,sealedP=null,ticker=0,poll=0;
+function say(t,blink){stateRow.hidden=false;stateEl.textContent=t;stateEl.classList.toggle('blink',!!blink)}
+function tick(){var ms=Math.max(0,R.UNLOCK-Date.now()),s=Math.floor(ms/1000);
+  cdv.textContent=R.pad(Math.floor(s/86400))+'天 '+R.pad(Math.floor(s/3600)%24)+':'+R.pad(Math.floor(s/60)%60)+':'+R.pad(s%60);
+  if(!ms&&!key&&stateRow.hidden)say('即将到站……',true)}
+function b64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function keyFromHash(){
+  var m=location.hash.match(/[#&]k=([A-Za-z0-9_-]{40,})/);
+  if(m){try{sessionStorage.setItem('k1205',m[1])}catch(e){}history.replaceState(null,'',location.pathname+location.search);return m[1]}
+  try{return sessionStorage.getItem('k1205')}catch(e){return null}
+}
+function fetchKey(){return fetch('key.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){return j&&j.k||null}).catch(function(){return null})}
+function ready(k,isPreview){
+  if(key)return;key=k;preview=isPreview;
+  sealedP=fetch('sealed.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('sealed '+r.status);return r.json()});
+  if(!preview)countRow.hidden=true;
+  say(preview?'已到站（预览）':'已到站',true);go.hidden=false;
+}
+function decrypt(){
+  return sealedP.then(function(s){return crypto.subtle.importKey('raw',b64u(key),'AES-GCM',false,['decrypt']).then(function(ck){return crypto.subtle.decrypt({name:'AES-GCM',iv:b64u(s.iv)},ck,b64u(s.ct))})})
+    .then(function(buf){return JSON.parse(new TextDecoder().decode(buf))});
+}
+go.addEventListener('click',function(){
+  if(!key||go.disabled)return;go.disabled=true;go.textContent='正在进站……';
+  decrypt().then(function(payload){
+    clearInterval(ticker);clearInterval(poll);
+    mount(payload);
+    document.body.classList.remove('is-locked');lock.classList.add('gone');
+    setTimeout(function(){lock.remove()},1300);
+  },function(){go.disabled=false;go.textContent='刷票进站';say(preview?'这把预览钥匙打不开它':'没能进站，请刷新再试一次')});
+});
+(function boot(){
+  tick();ticker=setInterval(tick,1000);
+  if(!(window.crypto&&crypto.subtle)){say('请通过 https 打开这一页');return}
+  addEventListener('hashchange',function(){var hk=keyFromHash();if(hk&&!key)ready(hk,Date.now()<R.UNLOCK)});
+  var hk=keyFromHash();
+  if(hk){ready(hk,Date.now()<R.UNLOCK);return}
+  fetchKey().then(function(k){
+    if(k)return ready(k,false);
+    if(key)return;
+    poll=setInterval(function(){if(Date.now()<R.UNLOCK-3e5)return;fetchKey().then(function(k){if(k){clearInterval(poll);ready(k,false)}})},20000);
+  });
+})();
+})();
+</script>
+</body>
+</html>
