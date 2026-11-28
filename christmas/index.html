@@ -373,14 +373,15 @@ function kind(c){if(c.d>TODAY)return'future';const v=DAYS[c.d];if(v>=14&&!c.trun
   SH.push({row:5,col:0,n:1,from:'squircle',to:'squircle',m:1,vm:0,s:1,vs:0,ts:1,rot:0,vr:0,c:'#0B3D2C',trunk:true,wave:0});
   let U=1,TOP=0;
   function place(){
-    const x0=W*.04,x1=W*.96,y0=H*.03,y1=H*.97;U=Math.min((x1-x0)/4.3,(y1-y0)/5.7);TOP=y0;const cx=W/2;
+    const x0=W*.04,x1=W*.96,y0=H*.02,y1=H*.73;U=Math.min((x1-x0)/4.3,(y1-y0)/5.7);TOP=y0;const cx=W/2;
     SH.forEach(function(s){if(s.trunk){s.x=cx;s.y=y0+U*5.27;s.R=U*.28;return}s.x=cx+(s.col-(s.n-1)/2)*U*1.02;s.y=y0+U*.55+s.row*U;s.R=s.star?U*.5:U*.47});
   }
   const bgc=document.createElement('canvas'),bgx=bgc.getContext('2d'),mid=document.createElement('canvas'),mdx=mid.getContext('2d'),blc=document.createElement('canvas'),blx=blc.getContext('2d');
   function paintBg(){
     bgc.width=cv.width;bgc.height=cv.height;bgx.setTransform(D,0,0,D,0,0);bgx.fillStyle='#EEF5EF';bgx.fillRect(0,0,W,H);
-    const fs=W*.36;bgx.fillStyle='#8CC9A8';bgx.textAlign='center';bgx.textBaseline='middle';bgx.font='900 '+fs+'px "Roboto Flex","Inter",sans-serif';
-    if('letterSpacing' in bgx)bgx.letterSpacing=(-fs*.04)+'px';bgx.fillText('2026',W/2,TOP+U*2.75);if('letterSpacing' in bgx)bgx.letterSpacing='0px';
+    /* 2026 sits under the tree, fully readable; only the glass trunk overlaps its top edge */
+    const fs=W*.3;bgx.fillStyle='#8CC9A8';bgx.textAlign='center';bgx.textBaseline='middle';bgx.font='900 '+fs+'px "Roboto Flex","Inter",sans-serif';
+    if('letterSpacing' in bgx)bgx.letterSpacing=(-fs*.02)+'px';bgx.fillText('2026',W/2,H*.83);if('letterSpacing' in bgx)bgx.letterSpacing='0px';
     mid.width=Math.max(1,Math.round(cv.width/4));mid.height=Math.max(1,Math.round(cv.height/4));mdx.imageSmoothingQuality='high';mdx.drawImage(bgc,0,0,mid.width,mid.height);
     blc.width=Math.max(1,Math.round(cv.width/14));blc.height=Math.max(1,Math.round(cv.height/14));blx.imageSmoothingQuality='high';blx.drawImage(mid,0,0,blc.width,blc.height);
   }
