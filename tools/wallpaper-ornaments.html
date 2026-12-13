@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Glass ornaments wallpaper</title>
+<style>html,body{margin:0;padding:0;background:#fff;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+/* 「玻璃饰物」 glass ornaments wallpaper.
+   Material 3 Expressive shapes (the polar formulas from the Christmas page's gift section) as thick tinted glass
+   slabs floating in a bright space. #desktop = 2560x1440, #phone = 1179x2556. Deterministic, draws once.
+   Each object is a rounded extrusion of its 2D signed distance field, tilted in 3D and ray traced per pixel:
+   Fresnel reflection of an HDR studio (top-left key softbox, overhead strip, warm bounce), Snell refraction in
+   and out with total internal reflection, Beer absorption, the refracted ray landing on the wall behind.
+   Painted back to front so glass refracts the glass behind it; shadow + caustic on the wall; near/far defocus. */
+(function(){
+'use strict';
+const PHONE=location.hash==='#phone';
+const W=PHONE?1179:2560,H=PHONE?2556:1440;
+const cv=document.getElementById('c');cv.width=W;cv.height=H;cv.style.width=W+'px';cv.style.height=H+'px';
+const ctx=cv.getContext('2d',{willReadFrequently:true});
+function mk(w,h){const c=document.createElement('canvas');c.width=Math.max(1,w);c.height=Math.max(1,h);return c}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const D2R=Math.PI/180;
+
+/* ---------- colour ---------- */
+function hex(h){h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+const LIN=new Float32Array(256);for(let i=0;i<256;i++){const c=i/255;LIN[i]=c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)}
+const SRGB=new Uint8ClampedArray(4096);for(let i=0;i<4096;i++){const v=i/4095;SRGB[i]=Math.round(255*(v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055))}
+function enc(v){return v<=0?0:v>=1?255:SRGB[(v*4095+.5)|0]}
+const C={coral:'#F25C54',amber:'#FFB703',pine:'#0F7B53',pink:'#FFC2D1',mint:'#8FD9B6',deep:'#0B3D2C'};
+
+/* ---------- shapes (polar, from the page) ---------- */
+const F={
+  circle:function(){return 1},
+  cookie:function(a){return 1+.075*Math.cos(9*a)},
+  clover:function(a){return .9+.2*Math.cos(4*a)},
+  flower:function(a){return .94+.14*Math.cos(6*a)},
+  sunny:function(a){return 1+.1*Math.cos(8*a)},
+  star:function(a){return .86+.3*Math.cos(5*a)},
+  squircle:function(a){const c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));return .9/Math.pow(c*c*c*c+s*s*s*s,.25)}
+};
+function shapePath(g,o,cx,cy,scale){
+  const f=F[o.kind],R=o.R*(scale||1),N=1000,cr=Math.cos(o.rot),sr=Math.sin(o.rot);
+  g.beginPath();
+  for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,r=R*f(a),px=r*Math.cos(a),py=r*Math.sin(a),X=cx+px*cr-py*sr,Y=cy+px*sr+py*cr;if(i)g.lineTo(X,Y);else g.moveTo(X,Y)}
+  g.closePath();
+}
+
+/* ---------- field helpers ---------- */
+const BIG=1e20;
+function edt1(f,n,d,v,z){let k=0;v[0]=0;z[0]=-BIG;z[1]=BIG;
+  for(let q=1;q<n;q++){let s=((f[q]+q*q)-(f[v[k]]+v[k]*v[k]))/(2*q-2*v[k]);while(s<=z[k]){k--;s=((f[q]+q*q)-(f[v[k]]+v[k]*v[k]))/(2*q-2*v[k])}k++;v[k]=q;z[k]=s;z[k+1]=BIG}
+  k=0;for(let q=0;q<n;q++){while(z[k+1]<q)k++;const dq=q-v[k];d[q]=dq*dq+f[v[k]]}}
+function edt(g,w,h){const m=Math.max(w,h),f=new Float64Array(m),d=new Float64Array(m),v=new Int32Array(m),z=new Float64Array(m+1);
+  for(let x=0;x<w;x++){for(let y=0;y<h;y++)f[y]=g[y*w+x];edt1(f,h,d,v,z);for(let y=0;y<h;y++)g[y*w+x]=d[y]}
+  for(let y=0;y<h;y++){const o=y*w;for(let x=0;x<w;x++)f[x]=g[o+x];edt1(f,w,d,v,z);for(let x=0;x<w;x++)g[o+x]=d[x]}}
+function boxBlur(src,w,h,r,passes){
+  r=Math.round(r);if(r<1)return src;let a=Float32Array.from(src);const b=new Float32Array(w*h),k=1/(2*r+1);
+  for(let p=0;p<passes;p++){
+    for(let y=0;y<h;y++){const o=y*w;let s=0;for(let i=-r;i<=r;i++)s+=a[o+Math.min(w-1,Math.max(0,i))];
+      for(let x=0;x<w;x++){b[o+x]=s*k;s+=a[o+Math.min(w-1,x+r+1)]-a[o+Math.max(0,x-r)]}}
+    for(let x=0;x<w;x++){let s=0;for(let i=-r;i<=r;i++)s+=b[Math.min(h-1,Math.max(0,i))*w+x];
+      for(let y=0;y<h;y++){a[y*w+x]=s*k;s+=b[Math.min(h-1,y+r+1)*w+x]-b[Math.max(0,y-r)*w+x]}}
+  }
+  return a;
+}
+function smooth(e0,e1,x){let t=(x-e0)/(e1-e0);t=t<0?0:t>1?1:t;return t*t*(3-2*t)}
+function norm3(v){const l=Math.hypot(v[0],v[1],v[2]);return[v[0]/l,v[1]/l,v[2]/l]}
+
+/* ---------- background ---------- */
+function glow(x,y,r,rgb,a){
+  const g=ctx.createRadialGradient(x,y,0,x,y,r);
+  for(let i=0;i<=20;i++){const t=i/20,al=a*Math.exp(-t*t*3.2)*(1-t*t);g.addColorStop(t,'rgba('+rgb[0]+','+rgb[1]+','+rgb[2]+','+al.toFixed(4)+')')}
+  ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);
+}
+function background(L){
+  const g=PHONE?ctx.createLinearGradient(W*.15,0,W*.85,H):ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#E3F0E7');g.addColorStop(.24,'#EEF5EF');g.addColorStop(.52,'#FFFFFF');g.addColorStop(.8,'#FDF3F4');g.addColorStop(1,'#FBEAEE');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  L.glows.forEach(function(q){glow(q[0],q[1],q[2],hex(q[3]),q[4])});
+}
+
+/* ---------- studio ---------- */
+const LK=norm3([-.46,-.62,.64]);              // key softbox: top-left, in front (world: x right, y down, z to viewer)
+const HK=norm3([LK[0],LK[1],LK[2]+1]);
+const LW=norm3([.62,.58,.52]);                // warm bounce from the coloured lights, bottom-right
+const LD=[.6,.8];                            // direction light travels across the picture
+const WARM=[1,.60,.38];
+const S={key:5.5,over:3.2,warm:2.2};   // key kept soft: a flat face that mirrors it must not clip to white
+function env(x,y,z,o){
+  const up=smooth(-.1,.85,-y),dn=smooth(0,.9,y);
+  let er=.30+.60*up+.14*dn,eg=.335+.60*up+.09*dn,eb=.325+.60*up+.07*dn;
+  const k=x*LK[0]+y*LK[1]+z*LK[2],key=S.key*(smooth(.90,.985,k)+.03*smooth(.5,.90,k));
+  const ov=S.over*smooth(-.7,-.88,y)*smooth(.6,.3,x<0?-x:x);
+  const w=x*LW[0]+y*LW[1]+z*LW[2],wm=S.warm*smooth(.7,.96,w);
+  o[0]=er+key+ov+WARM[0]*wm;o[1]=eg+key+ov+WARM[1]*wm;o[2]=eb+key+ov+WARM[2]*wm;
+}
+
+/* ---------- geometry per object ---------- */
+function prep(o){
+  const ax=o.tilt[0]*D2R,ay=o.tilt[1]*D2R,ca=Math.cos(ax),sa=Math.sin(ax),cb=Math.cos(ay),sb=Math.sin(ay);
+  o.M=[cb,sb*sa,sb*ca, 0,ca,-sa, -sb,cb*sa,cb*ca];          // world = M * local
+  o.h0=o.R*o.th;o.r=o.h0*o.er;o.ext=Math.ceil(1.2*o.R+4);
+  const M=o.M,e=o.ext;
+  o.hx=Math.ceil(e*(Math.abs(M[0])+Math.abs(M[1]))+o.h0*Math.abs(M[2])+2);
+  o.hy=Math.ceil(e*(Math.abs(M[3])+Math.abs(M[4]))+o.h0*Math.abs(M[5])+2);
+  o.Dw=o.R*o.wall;
+}
+function capture(o){
+  const m=Math.ceil(o.R*.9),x0=Math.max(0,Math.floor(o.x-o.hx-m)),y0=Math.max(0,Math.floor(o.y-o.hy-m)),x1=Math.min(W,Math.ceil(o.x+o.hx+m)),y1=Math.min(H,Math.ceil(o.y+o.hy+m));
+  if(x1<=x0||y1<=y0)return null;
+  const rw=x1-x0,rh=y1-y0,fr=o.frost,bm=Math.ceil(fr*3+2),tc=mk(rw+2*bm,rh+2*bm),tx=tc.getContext('2d',{willReadFrequently:true});
+  tx.filter='blur('+fr.toFixed(1)+'px)';tx.drawImage(cv,x0-bm,y0-bm,rw+2*bm,rh+2*bm,0,0,rw+2*bm,rh+2*bm);
+  const bd=tx.getImageData(bm,bm,rw,rh).data,n=rw*rh,B={x0:x0,y0:y0,rw:rw,rh:rh,r:new Float32Array(n),g:new Float32Array(n),b:new Float32Array(n)};
+  for(let i=0;i<n;i++){B.r[i]=LIN[bd[i*4]];B.g[i]=LIN[bd[i*4+1]];B.b[i]=LIN[bd[i*4+2]]}
+  return B;
+}
+function field(o){
+  const e=o.ext,G=2*e+1,mc=mk(G,G),mx=mc.getContext('2d',{willReadFrequently:true});
+  shapePath(mx,o,e,e);mx.fillStyle='#fff';mx.fill();
+  const md=mx.getImageData(0,0,G,G).data,n=G*G,fi=new Float64Array(n),fo=new Float64Array(n),ins=new Uint8Array(n);
+  for(let i=0;i<n;i++){if(md[i*4+3]>=128){ins[i]=1;fi[i]=BIG;fo[i]=0}else{fi[i]=0;fo[i]=BIG}}
+  edt(fi,G,G);edt(fo,G,G);
+  const sd=new Float32Array(n);for(let i=0;i<n;i++)sd[i]=ins[i]?Math.sqrt(fi[i])-.5:-(Math.sqrt(fo[i])-.5);
+  return boxBlur(sd,G,G,Math.max(1,o.R*.006),2);
+}
+
+/* ---------- ray trace one glass object into a layer ---------- */
+function trace(o,B){
+  const R=o.R,h0=o.h0,r=o.r,hr=h0-r,M=o.M,e=o.ext,G=2*e+1,sd=field(o);
+  const M0=M[0],M1=M[1],M2=M[2],M3=M[3],M4=M[4],M5=M[5],M6=M[6],M7=M[7],M8=M[8];
+  function Sd(x,y){x+=e;y+=e;
+    if(x<0||y<0||x>G-1.001||y>G-1.001){const dx=x<0?-x:x>G-1?x-G+1:0,dy=y<0?-y:y>G-1?y-G+1:0;return -Math.sqrt(dx*dx+dy*dy)-1}
+    const x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,i=y0*G+x0,a=sd[i],b=sd[i+1],c=sd[i+G],d=sd[i+G+1];
+    return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy}
+  function Dist(x,y,z){const s=Sd(x,y),wx=r-s,wy=(z<0?-z:z)-hr,ox=wx>0?wx:0,oy=wy>0?wy:0,m=wx>wy?wx:wy;return Math.sqrt(ox*ox+oy*oy)+(m<0?m:0)-r}
+  const N=[0,0,0];
+  function Nrm(x,y,z){
+    const s=Sd(x,y),wx=r-s,wy=(z<0?-z:z)-hr,sg=z<0?-1:1;
+    let gx=Sd(x+1.2,y)-Sd(x-1.2,y),gy=Sd(x,y+1.2)-Sd(x,y-1.2);const gl=Math.sqrt(gx*gx+gy*gy)||1;gx/=gl;gy/=gl;
+    let nx,ny,nz;
+    if(wx>0&&wy>0){nx=-gx*wx;ny=-gy*wx;nz=sg*wy}else if(wx>wy){nx=-gx;ny=-gy;nz=0}else{nx=0;ny=0;nz=sg}
+    let l=Math.sqrt(nx*nx+ny*ny+nz*nz);nx/=l;ny/=l;nz/=l;
+    const az=nz<0?-nz:nz;nx+=x/R*o.dome*az;ny+=y/R*o.dome*az;     // a whisper of dome on the faces
+    l=Math.sqrt(nx*nx+ny*ny+nz*nz);N[0]=nx/l;N[1]=ny/l;N[2]=nz/l;
+  }
+  function samp(arr,x,y){x-=B.x0;y-=B.y0;const rw=B.rw,rh=B.rh;if(x<0)x=0;else if(x>rw-1.001)x=rw-1.001;if(y<0)y=0;else if(y>rh-1.001)y=rh-1.001;
+    const x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,i=y0*rw+x0,a=arr[i],b=rw>1?arr[i+1]:a,c=rh>1?arr[i+rw]:a,d=(rw>1&&rh>1)?arr[i+rw+1]:a;
+    return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy}
+  /* material */
+  const tl=hex(C[o.tint]).map(function(v){return Math.log(Math.max(.002,LIN[v]))*o.dens/(2*h0)});
+  const glc=hex(C[o.tint]).map(function(v){return Math.pow(Math.max(.002,LIN[v]),.3)});
+  const ldx=-M6,ldy=-M7,ldz=-M8,Z0=2*R+h0;                         // view ray (0,0,-1) in local space
+  const vx0=Math.max(0,Math.floor(o.x-o.hx)),vy0=Math.max(0,Math.floor(o.y-o.hy)),vx1=Math.min(W,Math.ceil(o.x+o.hx)),vy1=Math.min(H,Math.ceil(o.y+o.hy));
+  if(vx1<=vx0||vy1<=vy0)return null;
+  const rw=vx1-vx0,rh=vy1-vy0,out=new ImageData(rw,rh),od=out.data,E=[0,0,0],T=[0,0,0];
+  const eta=1/1.5;
+  for(let Y=vy0;Y<vy1;Y++){
+    for(let X=vx0;X<vx1;X++){
+      const wx=X+.5-o.x,wy=Y+.5-o.y;
+      const lox=M0*wx+M3*wy+M6*Z0,loy=M1*wx+M4*wy+M7*Z0,loz=M2*wx+M5*wy+M8*Z0;
+      const t0=(loz-h0)/(-ldz),t1=(loz+h0)/(-ldz);
+      let t=t0,hit=false,minD=1e9,tmin=t0;
+      for(let k=0;k<96;k++){
+        const d=Dist(lox+t*ldx,loy+t*ldy,loz+t*ldz);
+        if(d<minD){minD=d;tmin=t}
+        if(d<.04){hit=true;break}
+        t+=d;if(t>t1)break;
+      }
+      if(!hit){if(minD>=1)continue;t=tmin}
+      const cov=hit?1:1-minD;
+      const px=lox+t*ldx,py=loy+t*ldy,pz=loz+t*ldz;
+      Nrm(px,py,pz);const n0=N[0],n1=N[1],n2=N[2];
+      const nwx=M0*n0+M1*n1+M2*n2,nwy=M3*n0+M4*n1+M5*n2,nwz=M6*n0+M7*n1+M8*n2;
+      const ci=nwz>.0001?nwz:.0001,f1=1-ci,f2=f1*f1,Fr=.04+.96*f2*f2*f1;
+      /* the wall right behind this pixel, for grazing reflections and haze */
+      const qr=samp(B.r,X,Y),qg=samp(B.g,X,Y),qb=samp(B.b,X,Y);
+      /* reflection */
+      const rx=2*ci*nwx,ry=2*ci*nwy,rz=2*ci*ci-1;
+      env(rx,ry,rz,E);
+      if(rz<0){const w=smooth(0,.55,-rz);E[0]+=(qr-E[0])*w;E[1]+=(qg-E[1])*w;E[2]+=(qb-E[2])*w}
+      /* refraction in */
+      const kk=1-eta*eta*(1-ci*ci),fk=eta*ci-Math.sqrt(kk);
+      let twx=fk*nwx,twy=fk*nwy,twz=-eta+fk*nwz;
+      let dx=M0*twx+M3*twy+M6*twz,dy=M1*twx+M4*twy+M7*twz,dz=M2*twx+M5*twy+M8*twz;
+      let ql=Math.sqrt(dx*dx+dy*dy+dz*dz);dx/=ql;dy/=ql;dz/=ql;
+      let qx=px-n0*.6,qy=py-n1*.6,qz=pz-n2*.6,path=0;
+      /* through the glass, up to three internal reflections */
+      for(let seg=0;seg<4;seg++){
+        let s=0;
+        for(let k=0;k<140;k++){const d=Dist(qx+dx*s,qy+dy*s,qz+dz*s);if(d>-.04)break;s+=-d>.25?-d:.25}
+        path+=s;qx+=dx*s;qy+=dy*s;qz+=dz*s;
+        Nrm(qx,qy,qz);const m0=N[0],m1=N[1],m2=N[2];
+        let c=dx*m0+dy*m1+dz*m2;if(c<.02)c=.02;
+        const k2=1-2.25*(1-c*c);
+        if(k2<0){if(seg<3){dx-=2*c*m0;dy-=2*c*m1;dz-=2*c*m2;qx-=m0*.6;qy-=m1*.6;qz-=m2*.6;continue}break}
+        const g=1.5*c-Math.sqrt(k2);dx=1.5*dx-g*m0;dy=1.5*dy-g*m1;dz=1.5*dz-g*m2;
+        ql=Math.sqrt(dx*dx+dy*dy+dz*dz);dx/=ql;dy/=ql;dz/=ql;break;
+      }
+      /* out into the world: land on the wall behind, or see the studio */
+      const Px=M0*qx+M1*qy+M2*qz+o.x,Py=M3*qx+M4*qy+M5*qz+o.y,Pz=M6*qx+M7*qy+M8*qz;
+      const ex=M0*dx+M1*dy+M2*dz,ey=M3*dx+M4*dy+M5*dz,ez=M6*dx+M7*dy+M8*dz;
+      let tr,tg,tb;
+      const wv=smooth(-.32,-.04,ez);
+      if(ez<-.01){let s=(Pz+o.Dw)/(-ez);if(s>5*R)s=5*R;const sx=Px+s*ex,sy=Py+s*ey;tr=samp(B.r,sx,sy);tg=samp(B.g,sx,sy);tb=samp(B.b,sx,sy)}else{tr=tg=tb=0}
+      if(wv>0){env(ex,ey,ez,T);tr+=(T[0]-tr)*wv;tg+=(T[1]-tg)*wv;tb+=(T[2]-tb)*wv}
+      tr*=Math.exp(tl[0]*path);tg*=Math.exp(tl[1]*path);tb*=Math.exp(tl[2]*path);
+      /* a little light scattered inside the glass, stronger where the path was long */
+      const sc=o.scatter*(1-Math.exp(-path/(2*h0)*.5));
+      tr+=glc[0]*sc;tg+=glc[1]*sc;tb+=glc[2]*sc;
+      let cr=E[0]*Fr+tr*(1-Fr),cg=E[1]*Fr+tg*(1-Fr),cb=E[2]*Fr+tb*(1-Fr);
+      const nh=nwx*HK[0]+nwy*HK[1]+nwz*HK[2];if(nh>0){const sp=Math.pow(nh,o.shine)*o.spec;cr+=sp;cg+=sp;cb+=sp}
+      if(o.haze){const hz=o.haze;cr+=(qr-cr)*hz;cg+=(qg-cg)*hz;cb+=(qb-cb)*hz}
+      const j=((Y-vy0)*rw+(X-vx0))*4;od[j]=enc(cr);od[j+1]=enc(cg);od[j+2]=enc(cb);od[j+3]=Math.round(cov*255);
+    }
+  }
+  const lc=mk(rw,rh);lc.getContext('2d').putImageData(out,0,0);
+  return{c:lc,x:vx0,y:vy0,w:rw,h:rh};
+}
+
+/* ---------- shadow + caustic on the wall, from the traced silhouette ---------- */
+function shadow(o,Lr){
+  const tint=hex(C[o.tint]),off=o.Dw*o.shOff,blur=o.R*.06+o.Dw*.16;
+  const mul=[0,1,2].map(function(i){return Math.round((255+(tint[i]-255)*.72)*.72)});
+  const sc=mk(Lr.w,Lr.h),sg=sc.getContext('2d');sg.drawImage(Lr.c,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle='rgb('+mul.join(',')+')';sg.fillRect(0,0,Lr.w,Lr.h);
+  ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=o.shA;ctx.filter='blur('+blur.toFixed(1)+'px)';
+  ctx.drawImage(sc,Lr.x+off*LD[0],Lr.y+off*LD[1]);ctx.restore();
+  const lite=[0,1,2].map(function(i){return Math.round(tint[i]+(255-tint[i])*.45)});
+  const c2=mk(Lr.w,Lr.h),g2=c2.getContext('2d');g2.drawImage(Lr.c,0,0);g2.globalCompositeOperation='source-in';g2.fillStyle='rgb('+lite.join(',')+')';g2.fillRect(0,0,Lr.w,Lr.h);
+  const k=.42,cx=o.x+off*1.18*LD[0],cy=o.y+off*1.18*LD[1];
+  ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.85*o.shA;ctx.filter='blur('+(blur*.45+o.R*.02).toFixed(1)+'px)';
+  ctx.drawImage(c2,cx-(o.x-Lr.x)*k,cy-(o.y-Lr.y)*k,Lr.w*k,Lr.h*k);ctx.restore();
+}
+
+/* ---------- layouts ---------- */
+const DENS={coral:.5,amber:.75,pine:.42,pink:1.1,mint:.75,deep:.35};
+function O(kind,tint,x,y,r,rot,tilt,z,extra){
+  const u=PHONE?W:H,o={kind:kind,tint:tint,x:x*W,y:y*H,R:r*u,rot:rot*D2R,tilt:tilt,z:z,
+    th:.17,er:.85,dome:.12,wall:.6+1.6*z,dens:DENS[tint],scatter:.10,spec:1.6,shine:900,haze:0,dof:0,frost:0,shA:.6,shOff:.35};
+  for(const k in extra)o[k]=extra[k];
+  if(!o.frost)o.frost=3+o.R*.035;
+  return o;
+}
+let L;
+if(!PHONE){
+  L={glows:[[W*1.0,H*.70,H*.85,'#F25C54',.42],[W*.62,H*1.14,H*.72,'#FFB703',.46],[0,0,H*.6,'#8FD9B6',.22]],
+  objs:[
+    O('sunny','pink',.08,.16,.04,10,[20,-25],.06,{dof:3,haze:.3}),
+    O('flower','coral',.205,.09,.03,-8,[-15,30],.08,{dof:3,haze:.3}),
+    O('clover','pine',.17,.34,.046,25,[25,15],.1,{dof:2.5,haze:.25}),
+    O('cookie','amber',.295,.215,.028,0,[-25,-20],.05,{dof:3,haze:.35}),
+    O('clover','mint',.70,.40,.09,46,[-18,-26],.4,{}),
+    O('squircle','pine',.485,.30,.10,28,[24,-18],.45,{}),
+    O('star','amber',.38,.43,.15,-90+14,[-14,22],.55,{}),
+    O('cookie','coral',.545,.60,.19,12,[16,-12],.6,{}),
+    O('sunny','amber',.70,.93,.13,8,[-28,18],.8,{dof:5}),
+    O('flower','pink',.88,.90,.30,17,[20,26],.95,{dof:8})
+  ]};
+}else{
+  L={glows:[[W*1.02,H*.86,W*1.05,'#F25C54',.40],[W*.10,H*1.0,W*.85,'#FFB703',.38],[0,0,W*.9,'#8FD9B6',.2]],
+  objs:[
+    O('clover','pine',.30,.31,.045,20,[20,15],.08,{dof:2.5,haze:.25}),
+    O('sunny','pink',.73,.285,.04,0,[-20,25],.06,{dof:3,haze:.3}),
+    O('flower','coral',.57,.37,.05,-10,[15,-25],.1,{dof:2.5,haze:.25}),
+    O('star','amber',.34,.46,.17,-90+12,[-14,22],.5,{}),
+    O('squircle','pine',.71,.50,.13,30,[24,-18],.45,{}),
+    O('cookie','coral',.52,.625,.20,8,[16,-12],.6,{}),
+    O('clover','mint',.25,.71,.12,40,[-18,-26],.55,{}),
+    O('flower','pink',1.02,.72,.34,12,[20,26],.85,{dof:6}),
+    O('sunny','coral',.04,.85,.30,0,[-22,-18],.95,{dof:7})
+  ]};
+}
+
+/* ---------- paint ---------- */
+background(L);
+L.objs.slice().sort(function(a,b){return a.z-b.z}).forEach(function(o){
+  prep(o);const B=capture(o);if(!B)return;
+  const Lr=trace(o,B);if(!Lr)return;
+  shadow(o,Lr);
+  ctx.save();if(o.dof>.3)ctx.filter='blur('+o.dof.toFixed(1)+'px)';ctx.drawImage(Lr.c,Lr.x,Lr.y);ctx.restore();
+});
+/* fine grain so the big gradients never band */
+(function(){const im=ctx.getImageData(0,0,W,H),d=im.data,r=rng(77);for(let i=0;i<d.length;i+=4){const v=(r()+r()-1)*2.2;d[i]+=v;d[i+1]+=v;d[i+2]+=v}ctx.putImageData(im,0,0)})();
+document.title='done';
+})();
+</script>
+</body></html>

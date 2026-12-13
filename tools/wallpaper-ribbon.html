@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ribbon of light</title>
+<!--
+  「光的丝带」 Ribbon of light: the tree's spiral garland, unwound into one ribbon of light flying through dark space.
+  Mode comes from the hash: #desktop (2560x1440) or #phone (1179x2556). Draws once, deterministically.
+  Render with headless Edge, window size = the mode's size:
+    msedge --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1
+           --window-size=2560,1440 --screenshot="...\out.png" "file:///.../tools/wallpaper-ribbon.html#desktop"
+  Debug hash params: &dbg=1 (control polygon + centre line), &nobloom=1.
+  Everything is splatted into a linear-light float buffer (energy-conserving depth of field),
+  then bloom, a soft highlight shoulder, sRGB encoding and dither.
+-->
+<style>html,body{margin:0;padding:0;background:#0B0A0D;overflow:hidden}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(function(){
+const Q=Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(s=>{const i=s.indexOf('=');return i<0?['mode',s]:[s.slice(0,i),s.slice(i+1)]}));
+const mode=Q.mode||'desktop';
+
+/* ---------- per-mode art direction ----------
+   pts: ribbon control points in SCREEN space [x, y, depth]; they are back-projected through the camera,
+        so the ribbon is a true 3D curve (cubic B-spline) whose projection follows this polygon.
+   pinch: where the twisting ribbon turns edge-on (fraction of on-screen length).            */
+const MODES={
+  desktop:{W:2560,H:1440,F:2100,
+    pts:[[-420,1600,.85],[420,1300,1.35],[1000,1130,2.0],[1480,970,2.7],[1760,780,3.4],[1880,560,4.4],[1940,420,5.6],[2060,345,7.0]],
+    width:.44,pinch:[.62],zf:2.8,ap:30,apFar:3,zref:3.3,dz:1,
+    threads:110,every:9,thread:260,sheen:200,veil:1.2,strung:1100,loose:300,thin:36,bulb:4.2,dust:240,star:{t:.992,I:1,L:[420,330],w:1.05}},
+  phone:{W:1179,H:2556,F:1500,
+    pts:[[-380,1960,.95],[200,1880,1.4],[680,1760,1.95],[860,1540,2.5],[720,1280,3.1],[520,1060,3.8],[500,900,4.7],[640,820,5.8]],
+    width:.36,pinch:[.6],zf:2.6,ap:28,apFar:3,zref:3.3,dz:1,
+    threads:100,every:9,thread:260,sheen:200,veil:1.2,strung:900,loose:250,thin:34,bulb:4.2,dust:170,star:{t:1,I:.85,L:[300,250],w:1}}
+};
+const M=MODES[mode];if(!M)throw new Error('unknown mode '+mode);
+const W=M.W,H=M.H,F=M.F,cx=W/2,cy=H/2,SC=Math.sqrt(W*H)/1920; /* SC: frame-size scale for pixel quantities */
+
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+cv.width=W;cv.height=H;cv.style.width=W+'px';cv.style.height=H+'px';
+
+/* ---------- helpers ---------- */
+const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,sstep=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const s2l=c=>{c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)};
+const hex=h=>[1,3,5].map(i=>s2l(parseInt(h.slice(i,i+2),16)));
+const norm=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function rng(seed){const r=mulberry(seed);r.g=function(){let u=r()||1e-9,v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v)};return r}
+/* smooth 1D noise: a few incommensurate sines with random phases */
+function wave(r,n,f0){const ph=[],fr=[],am=[];for(let i=0;i<n;i++){ph.push(r()*TAU);fr.push(f0*Math.pow(1.93,i)*(.8+.4*r()));am.push(Math.pow(.55,i))}
+  const s=am.reduce((a,b)=>a+b,0);return x=>{let v=0;for(let i=0;i<n;i++)v+=am[i]*Math.sin(x*fr[i]+ph[i]);return v/s}}
+
+/* ---------- linear-light float buffer and splats ---------- */
+const buf=new Float32Array(W*H*3);
+const EXN=4096,EXR=14,EXP=new Float32Array(EXN+1);for(let i=0;i<=EXN;i++)EXP[i]=Math.exp(-i/EXN*EXR);
+function splatG(x,y,sig,r,g,b,E){
+  const pk=E/(TAU*sig*sig),rad=sig*3.7,x0=Math.max(0,Math.floor(x-rad)),x1=Math.min(W-1,Math.floor(x+rad)),y0=Math.max(0,Math.floor(y-rad)),y1=Math.min(H-1,Math.floor(y+rad));
+  if(x0>x1||y0>y1)return;const k=EXN/EXR/(2*sig*sig);
+  for(let py=y0;py<=y1;py++){const dy=py+.5-y,dy2=dy*dy;let o=(py*W+x0)*3;
+    for(let px=x0;px<=x1;px++,o+=3){const dx=px+.5-x,q=(dx*dx+dy2)*k;if(q<EXN){const v=pk*EXP[q|0];buf[o]+=v*r;buf[o+1]+=v*g;buf[o+2]+=v*b}}}
+}
+/* bokeh disc: radius c, soft edge e, faint brighter rim; energy-normalised */
+function splatD(x,y,c,e,r,g,b,E){
+  const pk=E/(Math.PI*c*c)/.94,rad=c+1.6*e,x0=Math.max(0,Math.floor(x-rad)),x1=Math.min(W-1,Math.floor(x+rad)),y0=Math.max(0,Math.floor(y-rad)),y1=Math.min(H-1,Math.floor(y+rad));
+  if(x0>x1||y0>y1)return;const ie=1/e,ic2=1/(c*c);
+  for(let py=y0;py<=y1;py++){const dy=py+.5-y,dy2=dy*dy;let o=(py*W+x0)*3;
+    for(let px=x0;px<=x1;px++,o+=3){const dx=px+.5-x,d2=dx*dx+dy2;if(d2>rad*rad)continue;const d=Math.sqrt(d2);
+      let s=(c-d)*ie*.62+.5;if(s<=0)continue;if(s>1)s=1;else s=s*s*(3-2*s);
+      const v=pk*s*(.88+.12*Math.min(1,d2*ic2));buf[o]+=v*r;buf[o+1]+=v*g;buf[o+2]+=v*b}}
+}
+/* a point of light at screen (x,y): circle of confusion c, intrinsic gaussian size sig */
+function splat(x,y,c,sig,col,E){
+  if(c<1.7*sig){const s=Math.sqrt(sig*sig+.3*c*c);splatG(x,y,s,col[0],col[1],col[2],E)}
+  else splatD(x,y,c,Math.max(.8*sig,.05*c,.7),col[0],col[1],col[2],E);
+}
+
+/* ---------- camera ---------- */
+const back=p=>[(p[0]-cx)*p[2]/F,(p[1]-cy)*p[2]/F,p[2]];
+const coc=z=>(M.ap*Math.max(0,M.zf/z-1)+M.apFar*Math.max(0,1-M.zf/z))*SC;
+
+/* ---------- the curve: clamped uniform cubic B-spline through back-projected control points ---------- */
+const CP=M.pts.map(back),ext=[CP[0],CP[0],...CP,CP[CP.length-1],CP[CP.length-1]];
+const raw=[];
+for(let s=0;s<ext.length-3;s++)for(let k=0;k<4000;k++){const u=k/4000,u2=u*u,u3=u2*u,
+  b0=(1-u)*(1-u)*(1-u)/6,b1=(3*u3-6*u2+4)/6,b2=(-3*u3+3*u2+3*u+1)/6,b3=u3/6,A=ext[s],B=ext[s+1],C=ext[s+2],D=ext[s+3];
+  raw.push([b0*A[0]+b1*B[0]+b2*C[0]+b3*D[0],b0*A[1]+b1*B[1]+b2*C[1]+b3*D[1],b0*A[2]+b1*B[2]+b2*C[2]+b3*D[2]])}
+raw.push(CP[CP.length-1]);
+/* screen and 3D arc length, then resample evenly along the ON-SCREEN length (art direction lives in screen space) */
+const rs=[0],r3=[0];
+for(let i=1;i<raw.length;i++){const a=raw[i-1],b=raw[i];
+  rs.push(rs[i-1]+Math.hypot(F*(b[0]/b[2]-a[0]/a[2]),F*(b[1]/b[2]-a[1]/a[2])));r3.push(r3[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]))}
+const NT=30000,LS=rs[rs.length-1],TB=[];
+for(let i=0,j=0;i<NT;i++){const target=i/(NT-1)*LS;while(j<raw.length-2&&rs[j+1]<target)j++;
+  const f=clamp((target-rs[j])/((rs[j+1]-rs[j])||1),0,1),a=raw[j],b=raw[j+1];
+  TB.push({u:i/(NT-1),p:[mix(a[0],b[0],f),mix(a[1],b[1],f),mix(a[2],b[2],f)],s3:mix(r3[j],r3[j+1],f)})}
+const L3=TB[NT-1].s3;
+/* t runs over the part of the ribbon that is actually in frame (the near end starts off-screen) */
+let iin=0;for(;iin<NT;iin++){const p=TB[iin].p,X=cx+F*p[0]/p[2],Y=cy+F*p[1]/p[2];if(X>-.04*W&&X<1.04*W&&Y>-.04*H&&Y<1.04*H)break}
+for(let i=0;i<NT;i++)TB[i].t=clamp((i-iin)/(NT-1-iin),0,1);
+
+/* ---------- ribbon attributes along t ---------- */
+const ST=M.stops||[.18,.42,.6,.74,.86,.95],STOPS=[[0,'#7A0C22'],[ST[0],'#A0142C'],[ST[1],'#E0506A'],[ST[2],'#FFC45A'],[ST[3],'#FFC96E'],[ST[4],'#FFD9A0'],[ST[5],'#FFF0DA'],[1,'#FFF8EE']].map(s=>[s[0],hex(s[1])]);
+function colAt(t){for(let i=1;i<STOPS.length;i++)if(t<=STOPS[i][0]){const a=STOPS[i-1],b=STOPS[i],f=sstep(0,1,(t-a[0])/(b[0]-a[0]));return[mix(a[1][0],b[1][0],f),mix(a[1][1],b[1][1],f),mix(a[1][2],b[1][2],f)]}return STOPS[STOPS.length-1][1]}
+const widthAt=t=>M.width*(1+.18*(1-sstep(0,.25,t)))*Math.pow(1-sstep(.62,1,t),.85)*(.9+.1*Math.sin(t*9.0));
+const glowAt=t=>(.3+.7*sstep(0,.2,t))*(1+.12*sstep(.75,.97,t));
+/* twist: face-on between pinches, edge-on at each pinch; front and back faces alternate */
+const PZ=[0,...M.pinch,1],TH=[0,...M.pinch.map((p,i)=>Math.PI*(i+.5)),Math.PI*M.pinch.length];
+function twistAt(t){for(let i=1;i<PZ.length;i++)if(t<=PZ[i]){const f=(t-PZ[i-1])/(PZ[i]-PZ[i-1]);return mix(TH[i-1],TH[i],f)}return TH[TH.length-1]}
+/* twist angle per sample, smoothed so the rate of turning never jumps */
+const THS=new Float32Array(NT);for(let i=0;i<NT;i++)THS[i]=twistAt(TB[i].t);
+(function(){const R=Math.round(NT*.035),tmp=new Float32Array(NT);for(let pass=0;pass<3;pass++){let s=0;const n=2*R+1;
+  for(let i=-R;i<=R;i++)s+=THS[clamp(i,0,NT-1)];for(let i=0;i<NT;i++){tmp[i]=s/n;s+=THS[clamp(i+R+1,0,NT-1)]-THS[clamp(i-R,0,NT-1)]}THS.set(tmp)}})();
+/* per-sample frame: the base width vector faces the camera, then the twist rotates it around the tangent */
+for(let i=0;i<NT;i++){const e=TB[i],a=TB[Math.max(0,i-2)].p,b=TB[Math.min(NT-1,i+2)].p,T=norm([b[0]-a[0],b[1]-a[1],b[2]-a[2]]),V=norm(e.p);
+  const Wb=norm(cross(T,V)),Nb=norm(cross(Wb,T)),th=THS[i],c=Math.cos(th),s=Math.sin(th);
+  e.T=T;e.w=[c*Wb[0]+s*Nb[0],c*Wb[1]+s*Nb[1],c*Wb[2]+s*Nb[2]];e.n=cross(T,e.w);e.face=-dot(e.n,V);e.pw=Math.sqrt(Math.max(0,1-dot(e.w,V)**2));
+  e.col=colAt(e.t);e.wid=widthAt(e.t);e.glow=glowAt(e.t);
+  /* deep crimson carries little luminance: give it more energy so the red end glows instead of going muddy */
+  const lum=.2126*e.col[0]+.7152*e.col[1]+.0722*e.col[2];e.boost=clamp(Math.pow(.5/lum,.5),1,2.6)}
+
+/* ---------- background: near-black, crimson haze behind the arc ---------- */
+(function(){
+  const base=hex('#0B0A0D'),cr=hex('#A0142C'),ro=hex('#C23A55'),go=hex('#FFC45A');
+  const LW=Math.ceil(W/8),LH=Math.ceil(H/8),low=new Float32Array(LW*LH*3),r=rng(77);
+  /* value-noise fbm on the low-res grid */
+  const G=64,gv=new Float32Array(G*G);for(let i=0;i<G*G;i++)gv[i]=r();
+  const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),
+    a=gv[((yi&63)*G+(xi&63))],b=gv[((yi&63)*G+((xi+1)&63))],c=gv[(((yi+1)&63)*G+(xi&63))],d=gv[(((yi+1)&63)*G+((xi+1)&63))];return mix(mix(a,b,sx),mix(c,d,sx),sy)};
+  const fbm=(x,y)=>(vn(x,y)*.55+vn(x*2.1+5.3,y*2.1+1.7)*.3+vn(x*4.3+9.1,y*4.3+3.3)*.15);
+  /* haze blobs sit along the visible arc, pushed slightly to its concave side */
+  const blobs=[];for(let k=0;k<=14;k++){const tt=k/14;let i=iin+Math.round(tt*(NT-1-iin));const e=TB[i],X=cx+F*e.p[0]/e.p[2],Y=cy+F*e.p[1]/e.p[2];blobs.push([X,Y,tt])}
+  const sd=Math.min(W,H)*.40,diag=Math.hypot(W,H);
+  for(let y=0;y<LH;y++)for(let x=0;x<LW;x++){const X=x*8+4,Y=y*8+4;let h=0;
+    for(const b of blobs){const d2=((X-b[0])**2+(Y-b[1])**2)/(sd*sd);h+=Math.exp(-d2*.5)*(1-.6*b[2])}
+    h/=blobs.length*.4;
+    const n=fbm(X/diag*4,Y/diag*4),dens=h*(.5+1.0*n);
+    const o=(y*LW+x)*3,a=.03*dens,mr=clamp(n*1.4-.2,0,1);
+    for(let c=0;c<3;c++)low[o+c]=base[c]+a*mix(cr[c],ro[c],mr*.35)}
+  /* bilinear upsample into the buffer */
+  for(let y=0;y<H;y++){const fy=clamp((y+.5)/8-.5,0,LH-1),y0=Math.floor(fy),y1=Math.min(LH-1,y0+1),ty=fy-y0;
+    for(let x=0;x<W;x++){const fx=clamp((x+.5)/8-.5,0,LW-1),x0=Math.floor(fx),x1=Math.min(LW-1,x0+1),tx=fx-x0,o=(y*W+x)*3;
+      for(let c=0;c<3;c++){const v=mix(mix(low[(y0*LW+x0)*3+c],low[(y0*LW+x1)*3+c],tx),mix(low[(y1*LW+x0)*3+c],low[(y1*LW+x1)*3+c],tx),ty);buf[o+c]=v}}}
+})();
+
+/* ---------- far dust: sparse, cold, fine ---------- */
+(function(){const r=rng(31),cold=[.78,.86,1];
+  for(let i=0;i<M.dust;i++){const x=r()*W,y=r()*H,z=14+r()*30,e=Math.exp(r.g()*.8)*.42*SC*SC,s=(.62+.25*r())*SC;
+    splat(x,y,coc(z)*.3,s,cold,e)}
+})();
+
+/* ---------- the ribbon: fine light threads across its width ---------- */
+function proj(p){return[cx+F*p[0]/p[2],cy+F*p[1]/p[2]]}
+const ZR=M.zref,NSTR=M.threads,STR=[];
+(function(){const r=rng(1225);
+  for(let j=0;j<NSTR;j++){const edge=j===0||j===NSTR-1;
+    STR.push({edge:edge,v:(j/(NSTR-1)-.5)+(edge?0:(r()-.5)*.6/NSTR),base:edge?.9:.13+.09*r(),wv:wave(r,3,7+6*r()),thick:(r()-.5)*.012,
+      garland:edge||j%M.every===Math.floor(M.every/2)})}
+})();
+const onRibbon=(e,v,thick)=>{const h=v*e.wid;return[e.p[0]+h*e.w[0]+thick*e.n[0],e.p[1]+h*e.w[1]+thick*e.n[1],e.p[2]+h*e.w[2]+thick*e.n[2]]};
+const facingOf=e=>.68+.32*Math.tanh(e.face*5);
+(function(){
+  for(const s of STR){
+    let acc=0,acc3=0,prev=null,prev3=null;
+    for(let i=0;i<NT;i++){const e=TB[i],P=onRibbon(e,s.v,s.thick),S=proj(P);
+      if(prev){acc+=Math.hypot(S[0]-prev[0],S[1]-prev[1]);acc3+=Math.hypot(P[0]-prev3[0],P[1]-prev3[1],P[2]-prev3[2])}
+      prev=S;prev3=P;
+      const z=P[2],c=coc(z),sig=Math.max(.62*SC,.0016*F/z*(s.edge?1.1:.9)),need=Math.max(.3,.28*Math.max(c,sig*1.6));
+      if(acc<need&&i<NT-1)continue;
+      const shimmer=s.edge?(.85+.15*s.wv(e.t*6)):Math.max(0,.55+.75*s.wv(e.t*6)),veil=1+M.veil*sstep(4,40,c/SC),
+        E=s.base*shimmer*facingOf(e)*e.glow*e.boost*veil*Math.pow(ZR/z,M.dz)*acc3*M.thread*SC;
+      splat(S[0],S[1],c,sig,e.col,E);acc=0;acc3=0}
+  }
+  /* sheen: a few very soft, wide strands that give the silk a coloured, luminous body under the fine threads */
+  const NSH=14;
+  for(let j=0;j<NSH;j++){const v=(j+.5)/NSH-.5,edgeW=1-.5*Math.pow(Math.abs(v)*2,4);
+    let acc=0,acc3=0,prev=null,prev3=null;
+    for(let i=0;i<NT;i++){const e=TB[i],P=onRibbon(e,v,0),S=proj(P);
+      if(prev){acc+=Math.hypot(S[0]-prev[0],S[1]-prev[1]);acc3+=Math.hypot(P[0]-prev3[0],P[1]-prev3[1],P[2]-prev3[2])}
+      prev=S;prev3=P;
+      const z=P[2],c=coc(z),sig=Math.max(1,.7*F*e.wid*e.pw/z/NSH),need=Math.max(.5,.3*Math.max(c,sig*1.6));
+      if(acc<need&&i<NT-1)continue;
+      const E=edgeW*facingOf(e)*e.glow*e.boost*Math.pow(ZR/z,M.dz)*acc3*M.sheen*SC;
+      splat(S[0],S[1],c,sig,e.col,E);acc=0;acc3=0}
+  }
+})();
+
+/* ---------- the garland: lights strung along some of the threads, plus a few loose ones ---------- */
+(function(){
+  const r=rng(2026),G=STR.filter(s=>s.garland),pos=[];
+  const find=u=>{let lo=0,hi=NT-1;while(hi-lo>1){const m=(lo+hi)>>1;if(TB[m].s3<u)lo=m;else hi=m}return lo};
+  const step=L3*G.length/M.strung;
+  for(const s of G){for(let u=r()*step;u<L3;u+=step*(.35+1.3*r()))pos.push([find(u),s.v,s.thick+.004*r.g(),1])}
+  for(let k=0;k<M.loose;k++){const u=(k+r())/M.loose*L3;pos.push([find(u),(r()-.5)*.96,.012*r.g()+(r()<.15?r.g()*.05:0),.8])}
+  for(const q of pos){
+    const e=TB[q[0]];if(e.t>.985)continue;
+    const P=onRibbon(e,q[1],q[2]),S=proj(P),z=P[2],c=coc(z),sig=Math.max(.7*SC,.0026*F/z);
+    /* thin out the big near discs so the foreground stays a calm veil, not confetti */
+    if(r()>clamp(1.25-c/(M.thin*SC),.22,1))continue;
+    /* brightness hierarchy: many faint, some medium, a few bright */
+    const lum=Math.exp(r.g()*.7)*(r()<.05?3:1)*q[3],wm=r()*.35*sstep(.4,.7,e.t),col=[mix(e.col[0],1,wm*.5),mix(e.col[1],.92,wm*.5),mix(e.col[2],.82,wm*.5)];
+    const E=lum*facingOf(e)*e.glow*e.boost*Math.pow(ZR/z,1.6)*M.bulb*SC*SC;
+    /* a crisp core inside a soft halo, so in-focus lights sparkle instead of reading as blobs */
+    splat(S[0],S[1],c,sig*.55,col,E*.55);splat(S[0],S[1],c,sig*2.2,col,E*.45);
+  }
+})();
+
+/* ---------- star flare where the ribbon gathers ---------- */
+(function(){
+  const st=M.star,e=TB[NT-1],S=proj(e.p),x=S[0],y=S[1],k=SC,warm=hex('#FFF4E4'),gold=hex('#FFD9A0');
+  splatG(x,y,1.6*k,warm[0],warm[1],warm[2],60*st.I*k*k);
+  splatG(x,y,7*k,warm[0],warm[1],warm[2],90*st.I*k*k);
+  splatG(x,y,22*k,gold[0],gold[1],gold[2],160*st.I*k*k);
+  splatG(x,y,70*k,gold[0],gold[1],gold[2],160*st.I*k*k);
+  /* four thin streaks: horizontal longer than vertical */
+  const rays=[[1,0,st.L[0]],[-1,0,st.L[0]],[0,1,st.L[1]],[0,-1,st.L[1]]];
+  for(const ry of rays){const L=ry[2]*k,ax=ry[0],ay=ry[1];
+    for(let d=0;d<L;d+=.5){const a=1-d/L,amp=.9*st.I*Math.pow(a,2.4)*(.35+.65*Math.exp(-d/(L*.12))),wd=st.w*k*(.45+.55*a),
+      X=x+ax*d,Y=y+ay*d,x0=Math.floor(X-wd*3.5),x1=Math.floor(X+wd*3.5),y0=Math.floor(Y-wd*3.5),y1=Math.floor(Y+wd*3.5);
+      for(let py=Math.max(0,y0);py<=Math.min(H-1,y1);py++)for(let px=Math.max(0,x0);px<=Math.min(W-1,x1);px++){
+        const dx=px+.5-X,dy=py+.5-Y,perp=ax?dy:dx,par=ax?dx:dy;if(Math.abs(par)>.25)continue;
+        const v=amp*Math.exp(-perp*perp/(2*wd*wd))*.5,o=(py*W+px)*3;buf[o]+=v*warm[0];buf[o+1]+=v*warm[1];buf[o+2]+=v*warm[2]}}}
+})();
+
+/* ---------- bloom: blurred copy at 1/4 resolution, added back gently ---------- */
+if(!Q.nobloom)(function(){
+  const LW=Math.ceil(W/4),LH=Math.ceil(H/4),lo=new Float32Array(LW*LH*3);
+  /* only light above a threshold blooms, so faint colour never turns into a muddy haze */
+  const TH=.18;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=(y*W+x)*3,q=((y>>2)*LW+(x>>2))*3,l=.2126*buf[o]+.7152*buf[o+1]+.0722*buf[o+2];if(l<=TH)continue;const f=(l-TH)/l/16;
+    lo[q]+=buf[o]*f;lo[q+1]+=buf[o+1]*f;lo[q+2]+=buf[o+2]*f}
+  function blur(src,sig){const R=Math.ceil(sig*3),ker=new Float32Array(2*R+1);let s=0;for(let i=-R;i<=R;i++){ker[i+R]=Math.exp(-i*i/(2*sig*sig));s+=ker[i+R]}for(let i=0;i<ker.length;i++)ker[i]/=s;
+    const tmp=new Float32Array(src.length),out=new Float32Array(src.length);
+    for(let y=0;y<LH;y++)for(let x=0;x<LW;x++){let a=0,b=0,c=0;for(let i=-R;i<=R;i++){const xx=clamp(x+i,0,LW-1),q=(y*LW+xx)*3,w=ker[i+R];a+=src[q]*w;b+=src[q+1]*w;c+=src[q+2]*w}const o=(y*LW+x)*3;tmp[o]=a;tmp[o+1]=b;tmp[o+2]=c}
+    for(let y=0;y<LH;y++)for(let x=0;x<LW;x++){let a=0,b=0,c=0;for(let i=-R;i<=R;i++){const yy=clamp(y+i,0,LH-1),q=(yy*LW+x)*3,w=ker[i+R];a+=tmp[q]*w;b+=tmp[q+1]*w;c+=tmp[q+2]*w}const o=(y*LW+x)*3;out[o]=a;out[o+1]=b;out[o+2]=c}
+    return out}
+  const b1=blur(lo,2.5*SC),b2=blur(lo,12*SC),k1=.35,k2=.18;
+  for(let y=0;y<H;y++){const fy=clamp((y+.5)/4-.5,0,LH-1),y0=Math.floor(fy),y1=Math.min(LH-1,y0+1),ty=fy-y0;
+    for(let x=0;x<W;x++){const fx=clamp((x+.5)/4-.5,0,LW-1),x0=Math.floor(fx),x1=Math.min(LW-1,x0+1),tx=fx-x0,o=(y*W+x)*3;
+      for(let c=0;c<3;c++){const q00=(y0*LW+x0)*3+c,q01=(y0*LW+x1)*3+c,q10=(y1*LW+x0)*3+c,q11=(y1*LW+x1)*3+c;
+        buf[o+c]+=k1*mix(mix(b1[q00],b1[q01],tx),mix(b1[q10],b1[q11],tx),ty)+k2*mix(mix(b2[q00],b2[q01],tx),mix(b2[q10],b2[q11],tx),ty)}}}
+})();
+
+/* ---------- tone: vignette, soft shoulder, sRGB, dither ---------- */
+const img=ctx.createImageData(W,H),D=img.data,LUT=new Uint16Array(8193);
+for(let i=0;i<=8192;i++){const v=i/8192;LUT[i]=Math.round((v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055)*255*64)}
+const KN=.62,shoulder=v=>v<KN?v:KN+(1-KN)*(1-Math.exp(-(v-KN)/(1-KN)));
+/* fine monochrome grain (about 1.2 px, std 1 level): unlike single-pixel dither it survives JPEG compression,
+   so the dark gradients stay free of contour bands in the exported files */
+const dr=rng(9),GR=new Float32Array(W*H),GT=new Float32Array(W*H);
+for(let i=0;i<W*H;i++)GR[i]=dr()-.5;
+for(let pass=0;pass<2;pass++){
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;GT[i]=(GR[i]+GR[y*W+Math.max(0,x-1)]+GR[y*W+Math.min(W-1,x+1)])/3}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;GR[i]=(GT[i]+GT[Math.max(0,y-1)*W+x]+GT[Math.min(H-1,y+1)*W+x])/3}}
+let gs=0;for(let i=0;i<W*H;i+=7)gs+=GR[i]*GR[i];const gk=1.1/Math.sqrt(gs/Math.ceil(W*H/7));
+/* plus independent per-channel grain at ~2.5 px, coarse enough to survive the encoder's chroma subsampling */
+function coarse(seed){const r=rng(seed),A=new Float32Array(W*H),B=new Float32Array(W*H);for(let i=0;i<W*H;i++)A[i]=r()-.5;
+  for(let pass=0;pass<3;pass++){
+    for(let y=0;y<H;y++){const row=y*W;for(let x=0;x<W;x++){let s=0;for(let k=-2;k<=2;k++)s+=A[row+clamp(x+k,0,W-1)];B[row+x]=s/5}}
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){let s=0;for(let k=-2;k<=2;k++)s+=B[clamp(y+k,0,H-1)*W+x];A[y*W+x]=s/5}}
+  let q=0;for(let i=0;i<W*H;i+=7)q+=A[i]*A[i];const k=1.0/Math.sqrt(q/Math.ceil(W*H/7));for(let i=0;i<W*H;i++)A[i]*=k;return A}
+const CG=[coarse(11),coarse(12),coarse(13)];
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,o=i*3,p=i*4,ux=(x/W-.5)*2,uy=(y/H-.5)*2,vg=1-.22*Math.pow(Math.min(1,(ux*ux+uy*uy)/2),1.4),gn=GR[i]*gk;
+  for(let c=0;c<3;c++){const v=shoulder(Math.max(0,buf[o+c]*vg));const s=LUT[Math.min(8192,Math.round(v*8192))]/64+gn+CG[c][i]*.9+(dr()-.5)*.5;D[p+c]=clamp(Math.round(s),0,255)}
+  D[p+3]=255}
+ctx.putImageData(img,0,0);
+
+/* ---------- debug overlay ---------- */
+if(Q.dbg){ctx.strokeStyle='rgba(0,255,255,.6)';ctx.lineWidth=2;ctx.beginPath();M.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
+  ctx.strokeStyle='rgba(255,0,255,.8)';ctx.beginPath();for(let i=0;i<NT;i+=50){const S=proj(TB[i].p);i?ctx.lineTo(S[0],S[1]):ctx.moveTo(S[0],S[1])}ctx.stroke();
+  ctx.fillStyle='#0ff';ctx.font='20px monospace';for(let k=0;k<=10;k++){const S=proj(TB[Math.round(k/10*(NT-1))].p);ctx.fillText((k/10).toFixed(1),S[0]+6,S[1]-6)}
+  ctx.strokeStyle='rgba(255,255,255,.4)';ctx.strokeRect(0,0,W,H*.25);ctx.strokeRect(0,H*.9,W,H*.1)}
+document.documentElement.dataset.done='1';
+})();
+</script>
+</body>
+</html>

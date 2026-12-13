@@ -123,10 +123,34 @@ a.tile:hover{transform:translateY(-4px)}
 .gift-card small{font-size:13px;font-weight:600;color:var(--pine2)}
 .gift-card b{font-size:22px;letter-spacing:-.02em}
 .gift-card span{font-size:15px;color:var(--pine2)}
-.dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
-.dl a{font:600 15px/1 var(--sys);padding:12px 16px;border-radius:999px;background:var(--pine);color:var(--mint);text-decoration:none;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
-.dl a:hover{transform:scale(1.04)}
-.dl a small{font-weight:500;opacity:.7;margin-left:6px;font-size:12px;color:inherit}
+.gift-card{align-self:stretch;max-width:520px}
+.walls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.wall{display:flex;flex-direction:column;gap:7px;padding:0;border:0;background:none;font:600 13px/1.2 var(--sys);color:var(--pine);text-align:left;cursor:pointer}
+.wall i{display:block;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:#dfe9e1;box-shadow:0 8px 20px rgba(11,61,44,.16);transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.wall img{display:block;width:100%;height:100%;object-fit:cover}
+button.wall:hover i{transform:translateY(-3px) scale(1.03)}
+.walls.locked .wall{cursor:default}
+.walls.locked img{filter:blur(9px) saturate(1.3);transform:scale(1.15)}
+
+/* wallpaper preview */
+.viewer{width:min(1120px,94vw);max-width:none;max-height:94vh;padding:0;border:0;border-radius:28px;color:var(--fg);background:rgba(22,22,26,.8);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.1),0 30px 80px rgba(0,0,0,.5);overflow:hidden}
+.viewer[open]{display:flex;flex-direction:column}
+.viewer::backdrop{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.v-top,.v-bot{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 22px}
+.v-top b{font-size:17px;font-weight:700;margin-right:auto;letter-spacing:-.01em}
+.seg{display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.1)}
+.seg button{font:600 13px/1 var(--sys);color:var(--dim);background:none;border:0;padding:8px 14px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:rgba(255,255,255,.92);color:#111}
+.v-x{width:36px;height:36px;flex:none;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--fg);font:400 22px/1 var(--sys);cursor:pointer}
+.v-stage{position:relative;display:grid;place-items:center;padding:6px 60px;touch-action:pan-y}
+.v-stage img{display:block;border-radius:12px;background:#111 center/cover no-repeat;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.v-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;color:var(--fg);font:400 26px/1 var(--sys);cursor:pointer;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.v-nav.prev{left:10px}.v-nav.next{right:10px}
+.v-bot{padding:12px 14px 14px 22px}
+.v-bot span{margin-right:auto;font-size:13px;color:var(--dim)}
+.v-dl{font:600 15px/1 var(--sys);padding:12px 18px;border-radius:999px;background:rgba(255,255,255,.92);color:#111;text-decoration:none}
+.v-dl:hover{background:#fff}
+@media (max-width:640px){.viewer{width:100vw;max-height:100dvh;border-radius:22px}.v-stage{padding:4px 8px}.v-nav{width:36px;height:36px;font-size:22px}.v-top{padding-left:16px}.v-bot{padding-left:16px}}
 @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.96)}}
 .shapes{position:relative;width:100%;max-width:560px;aspect-ratio:4/5;justify-self:center}
 .shapes canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:pan-y}
@@ -197,7 +221,7 @@ footer small{font-size:13px;color:var(--faint)}
       <div class="gift-copy">
         <span class="chip">Holiday 2026</span>
         <h2>Merry<br>Christmas</h2>
-        <p>树上挂的不是彩球，是十块会变形的玻璃。碰一下，它们会弹一下、换个形状。礼物是两张圣诞壁纸，平安夜拆开。</p>
+        <p>树上挂的不是彩球，是十块会变形的玻璃。碰一下，它们会弹一下、换个形状。礼物是三张圣诞壁纸，平安夜拆开。</p>
         <button class="fab" type="button" id="fab">拆礼物</button>
         <div class="gift-card" id="giftCard" hidden></div>
       </div>
@@ -215,6 +239,14 @@ footer small{font-size:13px;color:var(--faint)}
   </nav>
   <small>© 2026 Naza Tang · Merry Christmas</small>
 </footer>
+<dialog class="viewer" id="viewer" aria-labelledby="vName">
+  <div class="v-top"><b id="vName"></b>
+    <div class="seg" role="group" aria-label="尺寸"><button type="button" data-k="desktop">电脑</button><button type="button" data-k="phone">手机</button></div>
+    <button type="button" class="v-x" id="vClose" aria-label="关闭预览">×</button></div>
+  <div class="v-stage" id="vStage"><img id="vImg" alt="">
+    <button type="button" class="v-nav prev" aria-label="上一张">‹</button><button type="button" class="v-nav next" aria-label="下一张">›</button></div>
+  <div class="v-bot"><span id="vMeta"></span><a class="v-dl" id="vDl" href="#">下载</a></div>
+</dialog>
 <div class="sr" aria-live="polite" id="live"></div>
 
 <script>
@@ -474,19 +506,52 @@ function kind(c){if(c.d>TODAY)return'future';if(MILE[c.d])return'mile';if(c.d===
   });
   cv.addEventListener('pointerleave',function(){if(hover>=0)SH[hover].ts=1;hover=-1});
   cv.addEventListener('click',function(){if(hover<0)wave()});
-  /* the gift: two wallpapers, opened from Christmas Eve (visitor's local time); before that a countdown */
+  /* the gift: three wallpapers, opened from Christmas Eve (visitor's local time). Before that the card shows
+     a countdown and the thumbnails blurred behind "frosted glass"; after, each thumbnail opens the preview. */
+  const WALLS=[{id:'glass',name:'雪夜玻璃'},{id:'ribbon',name:'光的丝带'},{id:'ornaments',name:'玻璃饰物'}];
+  const SIZE={desktop:[2560,1440,'电脑'],phone:[1179,2556,'手机']};
+  const wp=(id,k,thumb)=>'wallpapers/'+id+'-'+k+(thumb?'-thumb':'')+'.jpg';
   const card=document.getElementById('giftCard'),EVE=new Date(YEAR,11,24);let tick=0,shown='';
+  function thumbs(open){return '<div class="walls'+(open?'':' locked')+'"'+(open?'':' aria-hidden="true"')+'>'+WALLS.map(function(w,i){
+    const inner='<i><img src="'+wp(w.id,'desktop',1)+'" alt="" loading="lazy"></i>'+w.name;
+    return open?'<button type="button" class="wall" data-i="'+i+'" aria-label="预览壁纸：'+w.name+'">'+inner+'</button>':'<div class="wall">'+inner+'</div>'}).join('')+'</div>'}
   function fillCard(){
     const left=EVE-now();let html,say;
     if(left<=0){clearInterval(tick);
-      html='<small>礼物 · 圣诞壁纸</small><b>拿去用吧</b><span>和开场那棵树是同一棵。</span><div class="dl"><a href="wallpaper-desktop.png" download="naza-christmas-2026-desktop.png">电脑壁纸<small>2560×1440</small></a><a href="wallpaper-phone.png" download="naza-christmas-2026-phone.png">手机壁纸<small>1179×2556</small></a></div>';
-      say='礼物拆开了：两张圣诞壁纸，可以下载。';
+      html='<small>礼物 · 三张圣诞壁纸</small><b>挑一张拿去用</b><span>点开可以预览电脑版和手机版，再下载。</span>'+thumbs(true);
+      say='礼物拆开了：三张圣诞壁纸，点开可以预览和下载。';
     }else{const h=Math.ceil(left/36e5),d=Math.floor(h/24),t=(d?d+' 天 ':'')+(h%24)+' 小时';
-      html='<small>礼物</small><b>平安夜拆开</b><span>还有 '+t+'。到时候再来按一下。</span>';say='礼物平安夜拆开，还有 '+t+'。'}
+      html='<small>礼物 · 三张圣诞壁纸</small><b>平安夜拆开</b><span>还有 '+t+'。到时候再来按一下。</span>'+thumbs(false);say='礼物平安夜拆开，还有 '+t+'。'}
     if(html!==shown){card.innerHTML=html;shown=html}
     return say;
   }
   document.getElementById('fab').addEventListener('click',function(){wave();const say=fillCard();card.hidden=false;document.getElementById('live').textContent=say;clearInterval(tick);if(EVE-now()>0)tick=setInterval(fillCard,60000)});
+  card.addEventListener('click',function(e){const b=e.target.closest('button.wall');if(b)openViewer(+b.getAttribute('data-i'))});
+
+  /* preview window: 电脑/手机 toggle, arrows / swipe / ← → between designs, download */
+  const dlg=document.getElementById('viewer'),vImg=document.getElementById('vImg'),vStage=document.getElementById('vStage'),vDl=document.getElementById('vDl');
+  let vi=0,vk=matchMedia('(max-width:640px)').matches?'phone':'desktop';
+  function fitImg(){const s=SIZE[vk],sw=vStage.clientWidth-(innerWidth<=640?16:120),sh=Math.min(innerHeight*.94,innerHeight)-150,k=Math.min(sw/s[0],sh/s[1]);vImg.style.width=Math.round(s[0]*k)+'px';vImg.style.height=Math.round(s[1]*k)+'px'}
+  function render(){
+    const w=WALLS[vi],s=SIZE[vk];
+    document.getElementById('vName').textContent=w.name;
+    dlg.querySelectorAll('.seg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-k')===vk))});
+    vImg.style.backgroundImage='url("'+wp(w.id,vk,1)+'")';vImg.removeAttribute('src');vImg.alt=w.name+'，'+s[2]+'壁纸预览';
+    fitImg();vImg.src=wp(w.id,vk);
+    document.getElementById('vMeta').textContent=s[2]+' · '+s[0]+' × '+s[1]+' · JPG';
+    vDl.href=wp(w.id,vk);vDl.setAttribute('download','naza-christmas-2026-'+w.id+'-'+vk+'.jpg');vDl.textContent='下载'+s[2]+'版';
+  }
+  function openViewer(i){vi=i;if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');render()}
+  function go(d){vi=(vi+d+WALLS.length)%WALLS.length;render()}
+  dlg.querySelector('.prev').addEventListener('click',function(){go(-1)});
+  dlg.querySelector('.next').addEventListener('click',function(){go(1)});
+  dlg.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',function(){vk=b.getAttribute('data-k');render()})});
+  document.getElementById('vClose').addEventListener('click',function(){dlg.close?dlg.close():dlg.removeAttribute('open')});
+  dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
+  dlg.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')go(-1);else if(e.key==='ArrowRight')go(1)});
+  let sx=null;vStage.addEventListener('pointerdown',function(e){sx=e.clientX});
+  vStage.addEventListener('pointerup',function(e){if(sx===null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>50&&!e.target.closest('button'))go(dx<0?1:-1)});
+  addEventListener('resize',function(){if(dlg.open)fitImg()});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(W){paintBg();draw()}});
   resize();
   if('ResizeObserver' in window)new ResizeObserver(resize).observe(box);else addEventListener('resize',resize);
