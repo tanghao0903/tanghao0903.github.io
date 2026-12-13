@@ -1,0 +1,51 @@
+# Opens /1205/ at 2026-12-05 00:00 Beijing time (2026-12-04 16:00 UTC).
+# The letter is only stored encrypted (1205/sealed.json); this publishes the key as 1205/key.json.
+# The key lives in the repo secret UNSEAL_KEY_1205 until then.
+# Run it by hand (Actions → Unseal 12.05 → Run workflow) any time to check the secret opens the letter;
+# before the unlock time that only checks, it never publishes early.
+name: Unseal 12.05
+
+on:
+  schedule:
+    - cron: '*/5 16 4 12 *'      # every 5 min during the first hour (scheduled runs can start late)
+    - cron: '*/20 17-23 4 12 *'  # fallback for the rest of the night
+    - cron: '7 * 5 12 *'         # and through Dec 5
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: unseal-1205
+  cancel-in-progress: false
+
+jobs:
+  unseal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the key opens the letter
+        env:
+          KEY: ${{ secrets.UNSEAL_KEY_1205 }}
+        run: node tools/seal-1205.mjs verify
+
+      - name: Publish the key once it is time
+        env:
+          KEY: ${{ secrets.UNSEAL_KEY_1205 }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date -u +%s)" -lt "$(date -u -d '2026-12-04T16:00:00Z' +%s)" ]; then
+            echo "Not yet — opens 2026-12-05 00:00 Beijing time."; exit 0
+          fi
+          if [ -f 1205/key.json ]; then echo "Already open."; exit 0; fi
+          K=$(printf '%s' "$KEY" | tr -cd 'A-Za-z0-9_-')   # base64url only: drop any stray whitespace
+          printf '{"k":"%s"}\n' "$K" > 1205/key.json
+          node -e 'JSON.parse(require("fs").readFileSync("1205/key.json","utf8"))'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f 1205/key.json
+          git commit -m "Unseal 12.05"
+          git push
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages build request failed; the push should still trigger a build."
