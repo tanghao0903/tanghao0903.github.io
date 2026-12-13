@@ -489,7 +489,7 @@ function kind(c){if(c.d>TODAY)return'future';if(MILE[c.d])return'mile';if(c.d===
   /* the gift: a Christmas Eve drop. At a moment the server picks at random (between 20:00 and 23:30 Beijing
      time, unknown even to me) the first five presses each win a unique prize code. Everyone else, before or
      after, draws a 2027 新年签. Before Dec 24 (visitor's clock) nothing is sent to the server. */
-  const API=(function(){const q=new URLSearchParams(location.search).get('api');return q&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(q)?q:'https://naza-xmas.REPLACE.workers.dev'})();
+  const API=(function(){const q=new URLSearchParams(location.search).get('api');return q&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(q)?q:'https://naza-xmas.naza-xmas.workers.dev'})();
   const TESTNOW=/^http:\/\/(localhost|127\.0\.0\.1)/.test(API)?new URLSearchParams(location.search).get('testnow'):null;
   const QIAN=[
     ['上上签','新年的第一次提交，一次通过。'],['大吉','想做的那个东西，明年会真的做出来。'],['上签','Bug 自己认错，需求不再改。'],

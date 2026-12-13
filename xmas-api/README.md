@@ -20,7 +20,9 @@ npx wrangler secret put SALT        # 输入一长串随机字符；活动期间
 npx wrangler deploy
 ```
 
-`deploy` 会打印网址（形如 `https://naza-xmas.<你的子域>.workers.dev`），前端用这个地址：把 `christmas/index.html` 里的 `https://naza-xmas.REPLACE.workers.dev` 换成它。打开 `<网址>/health` 应该看到 `{"ok":true}`。
+（已于 2026-12-13 部署完成。走代理时 `--file` 上传可能报 `fetch failed`，那就把 SQL 放进 `--command "..."` 里执行，效果一样。）
+
+`deploy` 会打印网址（形如 `https://naza-xmas.<你的子域>.workers.dev`），前端用这个地址：已填进 `christmas/index.html`（`https://naza-xmas.naza-xmas.workers.dev`）；以后地址变了，改那里的 `API`。打开 `<网址>/health` 应该看到 `{"ok":true}`。
 
 注意：生产环境**绝对不要**设置 `ALLOW_TEST`，它只放在本地的 `.dev.vars` 里（它允许伪造时间和 IP）。
 

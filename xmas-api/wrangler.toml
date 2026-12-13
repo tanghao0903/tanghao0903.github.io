@@ -5,7 +5,7 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "naza-xmas"
-database_id = "REPLACE_AFTER_d1_create"
+database_id = "f20d3b15-fe50-4ada-a353-582f9a0235b6"
 
 # All times are UTC. Beijing time = UTC + 8h.
 [vars]
