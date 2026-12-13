@@ -12,7 +12,7 @@ try{sessionStorage.setItem('wentXmas','1')}catch(e){}
 <meta name="description" content="Naza Tang 的 2026 圣诞页：一棵由今年 365 天点亮的树。">
 <meta name="theme-color" content="#000000">
 <meta property="og:title" content="圣诞快乐 · Naza Tang">
-<meta property="og:description" content="一棵由 2026 年 365 天点亮的圣诞树，平安夜还有一份礼物。">
+<meta property="og:description" content="一棵由 2026 年 365 天点亮的圣诞树。平安夜的某个时刻，这里会掉下 5 个奖励码。">
 <meta property="og:url" content="https://nazajtang.work/christmas/">
 <meta property="og:image" content="https://nazajtang.work/christmas/og.png">
 <meta property="og:image:width" content="1200">
@@ -124,33 +124,21 @@ a.tile:hover{transform:translateY(-4px)}
 .gift-card b{font-size:22px;letter-spacing:-.02em}
 .gift-card span{font-size:15px;color:var(--pine2)}
 .gift-card{align-self:stretch;max-width:520px}
-.walls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
-.wall{display:flex;flex-direction:column;gap:7px;padding:0;border:0;background:none;font:600 13px/1.2 var(--sys);color:var(--pine);text-align:left;cursor:pointer}
-.wall i{display:block;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:#dfe9e1;box-shadow:0 8px 20px rgba(11,61,44,.16);transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
-.wall img{display:block;width:100%;height:100%;object-fit:cover}
-button.wall:hover i{transform:translateY(-3px) scale(1.03)}
-.walls.locked .wall{cursor:default}
-.walls.locked img{filter:blur(9px) saturate(1.3);transform:scale(1.15)}
-
-/* wallpaper preview */
-.viewer{width:min(1120px,94vw);max-width:none;max-height:94vh;padding:0;border:0;border-radius:28px;color:var(--fg);background:rgba(22,22,26,.8);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.1),0 30px 80px rgba(0,0,0,.5);overflow:hidden}
-.viewer[open]{display:flex;flex-direction:column}
-.viewer::backdrop{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.v-top,.v-bot{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 22px}
-.v-top b{font-size:17px;font-weight:700;margin-right:auto;letter-spacing:-.01em}
-.seg{display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.1)}
-.seg button{font:600 13px/1 var(--sys);color:var(--dim);background:none;border:0;padding:8px 14px;border-radius:999px;cursor:pointer}
-.seg button[aria-pressed="true"]{background:rgba(255,255,255,.92);color:#111}
-.v-x{width:36px;height:36px;flex:none;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--fg);font:400 22px/1 var(--sys);cursor:pointer}
-.v-stage{position:relative;display:grid;place-items:center;padding:6px 60px;touch-action:pan-y}
-.v-stage img{display:block;border-radius:12px;background:#111 center/cover no-repeat;box-shadow:0 10px 40px rgba(0,0,0,.5)}
-.v-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;color:var(--fg);font:400 26px/1 var(--sys);cursor:pointer;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.v-nav.prev{left:10px}.v-nav.next{right:10px}
-.v-bot{padding:12px 14px 14px 22px}
-.v-bot span{margin-right:auto;font-size:13px;color:var(--dim)}
-.v-dl{font:600 15px/1 var(--sys);padding:12px 18px;border-radius:999px;background:rgba(255,255,255,.92);color:#111;text-decoration:none}
-.v-dl:hover{background:#fff}
-@media (max-width:640px){.viewer{width:100vw;max-height:100dvh;border-radius:22px}.v-stage{padding:4px 8px}.v-nav{width:36px;height:36px;font-size:22px}.v-top{padding-left:16px}.v-bot{padding-left:16px}}
+.gift-card .note{font-size:14px;line-height:1.6;color:var(--pine2)}
+.qian{display:flex;flex-direction:column;gap:10px;margin-top:6px;padding-top:14px;border-top:1px solid rgba(11,61,44,.12)}
+.q-head{display:flex;align-items:center;gap:10px;font:600 13px/1 var(--sys);color:var(--pine2)}
+.q-lv{padding:6px 10px;border-radius:999px;background:var(--pine);color:var(--mint);font-weight:700;letter-spacing:.04em}
+.qian p{margin:0;max-width:none;font:700 clamp(22px,2.4vw,28px)/1.4 var(--sys);letter-spacing:-.02em;color:var(--pine)}
+.qian small{font-size:12px;color:var(--pine2);opacity:.8}
+.gift-card.prize{gap:10px;color:#FFF4E0;background:linear-gradient(155deg,#2A0B12,#5A0B18 55%,#7A1220);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,196,90,.25),0 22px 50px rgba(90,11,24,.35)}
+.gift-card.prize small{color:#FFC45A}
+.gift-card.prize b{color:#FFF4E0}
+.gift-card.prize span{color:rgba(255,244,224,.75);line-height:1.6}
+.prize .code{font:700 clamp(24px,3.2vw,36px)/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.08em;color:#FFC45A;text-align:center;padding:16px 12px;border-radius:14px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,196,90,.35);user-select:all;-webkit-user-select:all;word-break:break-all}
+.prize .copy{align-self:flex-start;font:600 14px/1 var(--sys);padding:11px 16px;border:0;border-radius:999px;background:rgba(255,244,224,.92);color:#2A0B12;cursor:pointer}
+.prize .copy:hover{background:#fff}
+.prize :focus-visible{outline-color:#FFC45A}
+.fab:disabled{opacity:.6;cursor:progress}
 @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.96)}}
 .shapes{position:relative;width:100%;max-width:560px;aspect-ratio:4/5;justify-self:center}
 .shapes canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:pan-y}
@@ -221,7 +209,7 @@ footer small{font-size:13px;color:var(--faint)}
       <div class="gift-copy">
         <span class="chip">Holiday 2026</span>
         <h2>Merry<br>Christmas</h2>
-        <p>树上挂的不是彩球，是十块会变形的玻璃。碰一下，它们会弹一下、换个形状。礼物是三张圣诞壁纸，平安夜拆开。</p>
+        <p>平安夜晚上的某个时刻，连我都不知道是几点，这里会掉下 5 个奖励码，先按到的人拿走，截图找我兑换。没抢到也不空手：每人一支 2027 新年签。</p>
         <button class="fab" type="button" id="fab">拆礼物</button>
         <div class="gift-card" id="giftCard" hidden></div>
       </div>
@@ -239,14 +227,6 @@ footer small{font-size:13px;color:var(--faint)}
   </nav>
   <small>© 2026 Naza Tang · Merry Christmas</small>
 </footer>
-<dialog class="viewer" id="viewer" aria-labelledby="vName">
-  <div class="v-top"><b id="vName"></b>
-    <div class="seg" role="group" aria-label="尺寸"><button type="button" data-k="desktop">电脑</button><button type="button" data-k="phone">手机</button></div>
-    <button type="button" class="v-x" id="vClose" aria-label="关闭预览">×</button></div>
-  <div class="v-stage" id="vStage"><img id="vImg" alt="">
-    <button type="button" class="v-nav prev" aria-label="上一张">‹</button><button type="button" class="v-nav next" aria-label="下一张">›</button></div>
-  <div class="v-bot"><span id="vMeta"></span><a class="v-dl" id="vDl" href="#">下载</a></div>
-</dialog>
 <div class="sr" aria-live="polite" id="live"></div>
 
 <script>
@@ -506,52 +486,61 @@ function kind(c){if(c.d>TODAY)return'future';if(MILE[c.d])return'mile';if(c.d===
   });
   cv.addEventListener('pointerleave',function(){if(hover>=0)SH[hover].ts=1;hover=-1});
   cv.addEventListener('click',function(){if(hover<0)wave()});
-  /* the gift: three wallpapers, opened from Christmas Eve (visitor's local time). Before that the card shows
-     a countdown and the thumbnails blurred behind "frosted glass"; after, each thumbnail opens the preview. */
-  const WALLS=[{id:'glass',name:'雪夜玻璃'},{id:'ribbon',name:'光的丝带'},{id:'ornaments',name:'玻璃饰物'}];
-  const SIZE={desktop:[2560,1440,'电脑'],phone:[1179,2556,'手机']};
-  const wp=(id,k,thumb)=>'wallpapers/'+id+'-'+k+(thumb?'-thumb':'')+'.jpg';
-  const card=document.getElementById('giftCard'),EVE=new Date(YEAR,11,24);let tick=0,shown='';
-  function thumbs(open){return '<div class="walls'+(open?'':' locked')+'"'+(open?'':' aria-hidden="true"')+'>'+WALLS.map(function(w,i){
-    const inner='<i><img src="'+wp(w.id,'desktop',1)+'" alt="" loading="lazy"></i>'+w.name;
-    return open?'<button type="button" class="wall" data-i="'+i+'" aria-label="预览壁纸：'+w.name+'">'+inner+'</button>':'<div class="wall">'+inner+'</div>'}).join('')+'</div>'}
-  function fillCard(){
-    const left=EVE-now();let html,say;
-    if(left<=0){clearInterval(tick);
-      html='<small>礼物 · 三张圣诞壁纸</small><b>挑一张拿去用</b><span>点开可以预览电脑版和手机版，再下载。</span>'+thumbs(true);
-      say='礼物拆开了：三张圣诞壁纸，点开可以预览和下载。';
-    }else{const h=Math.ceil(left/36e5),d=Math.floor(h/24),t=(d?d+' 天 ':'')+(h%24)+' 小时';
-      html='<small>礼物 · 三张圣诞壁纸</small><b>平安夜拆开</b><span>还有 '+t+'。到时候再来按一下。</span>'+thumbs(false);say='礼物平安夜拆开，还有 '+t+'。'}
-    if(html!==shown){card.innerHTML=html;shown=html}
-    return say;
+  /* the gift: a Christmas Eve drop. At a moment the server picks at random (between 20:00 and 23:30 Beijing
+     time, unknown even to me) the first five presses each win a unique prize code. Everyone else, before or
+     after, draws a 2027 新年签. Before Dec 24 (visitor's clock) nothing is sent to the server. */
+  const API=(function(){const q=new URLSearchParams(location.search).get('api');return q&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(q)?q:'https://naza-xmas.REPLACE.workers.dev'})();
+  const TESTNOW=/^http:\/\/(localhost|127\.0\.0\.1)/.test(API)?new URLSearchParams(location.search).get('testnow'):null;
+  const QIAN=[
+    ['上上签','新年的第一次提交，一次通过。'],['大吉','想做的那个东西，明年会真的做出来。'],['上签','Bug 自己认错，需求不再改。'],
+    ['大吉','好运像缓存一样，次次命中。'],['上上签','明年遇到的人，都比预想的好一点。'],['中吉','慢一点也没关系，方向是对的。'],
+    ['大吉','睡得着，吃得香，代码跑得动。'],['上签','你等的那条消息，会在一个普通的晚上到来。'],['上上签','存档不丢，进度不卡，Boss 一次过。'],
+    ['大吉','钱包和心情一起变厚。'],['上签','每一次「再试一次」都会值得。'],['中吉','给自己留一点空白，好事会从那里进来。'],
+    ['大吉','明年的你，会感谢今年没放弃的自己。'],['上上签','灵感按时上班，拖延准时下班。'],['上签','想去的地方，至少去成一个。'],
+    ['大吉','网速很快，烦恼很慢。'],['上签','惦记你的人，比你以为的多。'],['上上签','身体健康，这是最大的一张底牌。'],
+    ['大吉','重要的人都在，重要的事都顺。'],['中吉','先把今天过好，明年自然会好。'],['上签','少一点内耗，多一点开心。'],
+    ['大吉','你写下的愿望清单，会被划掉一大半。'],['上上签','遇到难题时，刚好有人愿意帮忙。'],['上签','周末不加班，假期不下雨。']
+  ];
+  const card=document.getElementById('giftCard'),fab=document.getElementById('fab'),EVE=new Date(YEAR,11,24);
+  const store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  let tempDevice=null;
+  function device(){let d=store.get('xmasDevice');if(!d){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9-]/g,'').slice(0,64);store.set('xmasDevice',d);if(!store.get('xmasDevice'))d=tempDevice=tempDevice||d}return d}
+  /* one 签 per device: drawn once, the same one every time after */
+  function qian(){let i=parseInt(store.get('xmasQian'),10);if(!(i>=0&&i<QIAN.length)){i=Math.floor(Math.random()*QIAN.length);store.set('xmasQian',String(i))}return i}
+  const esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  function qianHTML(note){const i=qian(),q=QIAN[i];
+    return '<span class="note">'+note+'</span><div class="qian"><div class="q-head"><span class="q-lv">'+q[0]+'</span>2027 新年签 · 第 '+String(i+1).padStart(2,'0')+' 签</div><p>'+q[1]+'</p><small>截个图，明年这时候对一对。</small></div>'}
+  function prizeHTML(code,rank,again){
+    return '<small>'+(again?'你已经抢到过了':'恭喜，你是第 '+rank+' 位')+'</small><b>平安夜奖励码</b><div class="code">'+esc(code)+'</div><span>截图这张卡，找 Naza 兑换奖励。这个码只属于你，别发到群里。</span><button type="button" class="copy" id="copyCode">复制兑换码</button>'}
+  function show(html,prize,say){card.className='gift-card'+(prize?' prize':'');card.innerHTML=html;card.hidden=false;document.getElementById('live').textContent=say}
+  const NOTE={early:'奖励码还没掉下来。今晚某个时刻会掉，过一会儿再来按。先送你一支签：',gone:'5 个奖励码已经被领走了。没关系，这支签是你的：',
+    slow:'按得太快了，过 10 秒再试。先看看你的签：',closed:'这次的奖励码活动已经结束。这支签送你：',taken:'你所在的网络已经有人抢到过奖励码了，每个网络只能中一次。这支签是你的：',down:'奖励码那边暂时连不上，过一会儿再试。先看看你的签：'};
+  let busy=false;
+  async function openGift(){
+    if(busy)return;wave();
+    const left=EVE-now();
+    if(left>0){const h=Math.ceil(left/36e5),d=Math.floor(h/24),t=(d?d+' 天 ':'')+(h%24)+' 小时';
+      const note='还有 '+t+'到平安夜。那天晚上的某个时刻，这里会掉下 5 个奖励码。先送你一支签：';show(qianHTML(note),false,note);return}
+    busy=true;fab.disabled=true;fab.textContent='拆开中…';
+    let r=null;
+    try{const h={'Content-Type':'application/json'};if(TESTNOW)h['X-Test-Now']=TESTNOW;
+      const res=await fetch(API+'/claim',{method:'POST',headers:h,body:JSON.stringify({device:device()})});r=await res.json()}catch(e){r=null}
+    busy=false;fab.disabled=false;fab.textContent='再按一次';
+    const res=r&&r.result;
+    if((res==='win'||res==='already')&&r.code){store.set('xmasCode',r.code);
+      show(prizeHTML(r.code,r.rank,res==='already'),true,res==='win'?'恭喜，你抢到了第 '+r.rank+' 个奖励码：'+r.code:'你已经抢到过奖励码：'+r.code);
+      if(res==='win')wave();return}
+    const saved=store.get('xmasCode');
+    if(saved&&(!r||res==='slow')){show(prizeHTML(saved,0,true),true,'你的奖励码：'+saved);return}
+    const note=NOTE[res]||NOTE.down;show(qianHTML(note),false,note);
   }
-  document.getElementById('fab').addEventListener('click',function(){wave();const say=fillCard();card.hidden=false;document.getElementById('live').textContent=say;clearInterval(tick);if(EVE-now()>0)tick=setInterval(fillCard,60000)});
-  card.addEventListener('click',function(e){const b=e.target.closest('button.wall');if(b)openViewer(+b.getAttribute('data-i'))});
-
-  /* preview window: 电脑/手机 toggle, arrows / swipe / ← → between designs, download */
-  const dlg=document.getElementById('viewer'),vImg=document.getElementById('vImg'),vStage=document.getElementById('vStage'),vDl=document.getElementById('vDl');
-  let vi=0,vk=matchMedia('(max-width:640px)').matches?'phone':'desktop';
-  function fitImg(){const s=SIZE[vk],sw=vStage.clientWidth-(innerWidth<=640?16:120),sh=Math.min(innerHeight*.94,innerHeight)-150,k=Math.min(sw/s[0],sh/s[1]);vImg.style.width=Math.round(s[0]*k)+'px';vImg.style.height=Math.round(s[1]*k)+'px'}
-  function render(){
-    const w=WALLS[vi],s=SIZE[vk];
-    document.getElementById('vName').textContent=w.name;
-    dlg.querySelectorAll('.seg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-k')===vk))});
-    vImg.style.backgroundImage='url("'+wp(w.id,vk,1)+'")';vImg.removeAttribute('src');vImg.alt=w.name+'，'+s[2]+'壁纸预览';
-    fitImg();vImg.src=wp(w.id,vk);
-    document.getElementById('vMeta').textContent=s[2]+' · '+s[0]+' × '+s[1]+' · JPG';
-    vDl.href=wp(w.id,vk);vDl.setAttribute('download','naza-christmas-2026-'+w.id+'-'+vk+'.jpg');vDl.textContent='下载'+s[2]+'版';
-  }
-  function openViewer(i){vi=i;if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');render()}
-  function go(d){vi=(vi+d+WALLS.length)%WALLS.length;render()}
-  dlg.querySelector('.prev').addEventListener('click',function(){go(-1)});
-  dlg.querySelector('.next').addEventListener('click',function(){go(1)});
-  dlg.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',function(){vk=b.getAttribute('data-k');render()})});
-  document.getElementById('vClose').addEventListener('click',function(){dlg.close?dlg.close():dlg.removeAttribute('open')});
-  dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
-  dlg.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')go(-1);else if(e.key==='ArrowRight')go(1)});
-  let sx=null;vStage.addEventListener('pointerdown',function(e){sx=e.clientX});
-  vStage.addEventListener('pointerup',function(e){if(sx===null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>50&&!e.target.closest('button'))go(dx<0?1:-1)});
-  addEventListener('resize',function(){if(dlg.open)fitImg()});
+  fab.addEventListener('click',openGift);
+  function selectCode(){const el=card.querySelector('.code');if(!el)return;const rg=document.createRange();rg.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(rg)}
+  card.addEventListener('click',function(e){
+    if(e.target.id!=='copyCode')return;const b=e.target,c=card.querySelector('.code').textContent;
+    const done=function(){b.textContent='已复制'};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(done,selectCode);else selectCode();
+  });
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(W){paintBg();draw()}});
   resize();
   if('ResizeObserver' in window)new ResizeObserver(resize).observe(box);else addEventListener('resize',resize);

@@ -1,0 +1,15 @@
+{
+  "name": "naza-xmas",
+  "private": true,
+  "type": "module",
+  "description": "Christmas Eve prize drop for nazajtang.work: first 5 claims after a secret random moment win a code.",
+  "scripts": {
+    "dev": "wrangler dev --local --port 8787",
+    "db:init:local": "wrangler d1 execute naza-xmas --local --file=schema.sql",
+    "db:reset:local": "wrangler d1 execute naza-xmas --local --file=reset.sql",
+    "test": "node test/run.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  }
+}

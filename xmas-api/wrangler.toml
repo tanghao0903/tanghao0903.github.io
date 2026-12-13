@@ -1,0 +1,19 @@
+name = "naza-xmas"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "naza-xmas"
+database_id = "REPLACE_AFTER_d1_create"
+
+# All times are UTC. Beijing time = UTC + 8h.
+[vars]
+WINDOW_START = "2026-12-24T12:00:00Z"   # 20:00 Beijing, Dec 24
+WINDOW_END = "2026-12-24T15:30:00Z"     # 23:30 Beijing, Dec 24
+CLOSE_AT = "2026-12-25T16:00:00Z"       # 00:00 Beijing, Dec 26
+WINNERS = "5"
+ALLOWED_ORIGINS = "https://nazajtang.work,https://www.nazajtang.work,http://localhost:8771"
+
+# SALT is a secret: `npx wrangler secret put SALT` in production, .dev.vars locally.
+# ALLOW_TEST must never be set in production; it only lives in .dev.vars.
