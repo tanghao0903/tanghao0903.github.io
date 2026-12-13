@@ -3,12 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* Dec 23–26 the home page sends each new session here once. Mark this session as already sent, so the first
+   click on "home" from this page reaches the home page instead of bouncing back. */
+try{sessionStorage.setItem('wentXmas','1')}catch(e){}
+</script>
 <title>圣诞快乐 · Naza Tang</title>
-<meta name="description" content="Naza Tang 的 2026 圣诞页：一棵由今年每一次提交点亮的树。">
+<meta name="description" content="Naza Tang 的 2026 圣诞页：一棵由今年 365 天点亮的树。">
 <meta name="theme-color" content="#000000">
 <meta property="og:title" content="圣诞快乐 · Naza Tang">
-<meta property="og:description" content="一棵由 2026 年每一次提交点亮的圣诞树。">
+<meta property="og:description" content="一棵由 2026 年 365 天点亮的圣诞树，平安夜还有一份礼物。">
 <meta property="og:url" content="https://nazajtang.work/christmas/">
+<meta property="og:image" content="https://nazajtang.work/christmas/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap">
@@ -30,6 +39,7 @@
 html,body{margin:0;background:#000;color:var(--fg);font-family:var(--sys);-webkit-font-smoothing:antialiased}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.gift :focus-visible,.nav.on-light :focus-visible{outline-color:var(--pine)}
 ::selection{background:#A0142C;color:#fff}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -55,7 +65,7 @@ a{color:inherit}
 .hero-bar span{display:block;font-size:13px;color:var(--dim);margin-top:5px}
 .btn-w{pointer-events:auto;font:600 15px/1 var(--sys);color:#111;background:rgba(255,255,255,.92);border:0;border-radius:999px;padding:13px 20px;cursor:pointer;transition:background .2s,transform .3s cubic-bezier(.3,1.5,.5,1)}
 .btn-w:hover{background:#fff;transform:scale(1.04)}
-.past .btn-w{pointer-events:none}
+.past .hero-bar{visibility:hidden}
 .cap{position:absolute;left:0;right:0;margin:0;padding:0 var(--pad);text-align:center;font-size:clamp(26px,4.2vw,52px);font-weight:700;letter-spacing:-.035em;line-height:1.15;text-wrap:balance;pointer-events:none}
 .cap small{display:block;margin-top:14px;font-size:clamp(15px,1.5vw,19px);font-weight:500;letter-spacing:0;color:var(--dim)}
 .cap1{top:15vh;opacity:var(--o2,0)}
@@ -92,6 +102,8 @@ a.tile:hover{transform:translateY(-4px)}
 @keyframes pop{from{transform:scale(0);opacity:0}}
 .legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--dim)}
 .legend i{width:11px;height:11px;border-radius:3px;background:var(--c)}
+.legend i.fut{background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+.cells rect.link{cursor:pointer}
 .tip{position:absolute;left:0;top:0;pointer-events:none;background:rgba(28,28,32,.92);color:#fff;font-size:12px;line-height:1;padding:7px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-130%);opacity:0;transition:opacity .12s}
 .tip.on{opacity:1}
 @media (max-width:900px){.bento{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.t-tree{grid-column:span 2;grid-row:auto}}
@@ -111,6 +123,10 @@ a.tile:hover{transform:translateY(-4px)}
 .gift-card small{font-size:13px;font-weight:600;color:var(--pine2)}
 .gift-card b{font-size:22px;letter-spacing:-.02em}
 .gift-card span{font-size:15px;color:var(--pine2)}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.dl a{font:600 15px/1 var(--sys);padding:12px 16px;border-radius:999px;background:var(--pine);color:var(--mint);text-decoration:none;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.dl a:hover{transform:scale(1.04)}
+.dl a small{font-weight:500;opacity:.7;margin-left:6px;font-size:12px;color:inherit}
 @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.96)}}
 .shapes{position:relative;width:100%;max-width:560px;aspect-ratio:4/5;justify-self:center}
 .shapes canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:pan-y}
@@ -124,6 +140,8 @@ footer nav a{text-decoration:none;color:var(--dim)}
 footer nav a:hover{color:var(--fg)}
 footer small{font-size:13px;color:var(--faint)}
 
+.t-tree.pre .cells rect{opacity:0}
+@media (max-width:640px){.glass{-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5)}}
 @media (prefers-reduced-motion:reduce){.t-tree.play .cells rect,.gift-card{animation:none}.gift h2,.fab,a.tile,.btn-w{transition:none}}
 </style>
 </head>
@@ -138,9 +156,9 @@ footer small{font-size:13px;color:var(--faint)}
 <main>
   <section class="scene" id="scene" aria-label="开场：光点圣诞树">
     <div class="sticky">
-      <canvas id="tree" role="img" aria-label="黑色背景上，一棵由两千个暖白、金、红色光点组成的 3D 圣诞树在慢慢旋转；往下滚动时光点落下，排成一棵一格一天的提交树"></canvas>
-      <p class="cap cap1">这棵树里的每一点光，<br>都是今年的一次提交。</p>
-      <p class="cap cap2">排开来看，一格是一天。<small>从树根长到树顶。圣诞那天，长到最上面第三排的正中间。</small></p>
+      <canvas id="tree" role="img" aria-label="黑色背景上，一棵由两千个暖白、金、红色光点组成的 3D 圣诞树在慢慢旋转；往下滚动时光点落下，排成一棵一格一天的树"></canvas>
+      <p class="cap cap1">这棵树里的光，<br>是 2026 年的 365 天。</p>
+      <p class="cap cap2">排开来看，一格是一天。<small>一月是树根，十二月是树顶。金色的，是有东西上线的日子。</small></p>
       <div class="hero-bar glass">
         <div><h1>Happy Holidays.</h1><span>圣诞快乐 · 往下滚动</span></div>
         <button class="btn-w" type="button" id="morph">拼成 2026</button>
@@ -154,19 +172,20 @@ footer small{font-size:13px;color:var(--faint)}
       <header class="head">
         <span class="kick">2026 年终回顾</span>
         <h2>一年，一格一天。</h2>
-        <p>树干是一月，树顶是除夕。今天以后的格子还空着，它会每天长一格，到 12.31 长满。</p>
+        <p>树干是一月，树顶是除夕。金色的格子是有东西上线的日子，碰一下能看到是什么。今天以后的格子还空着，它每天长一格，到 12.31 长满。</p>
       </header>
       <div class="bento">
         <div class="tile glass t-tree" id="treeTile">
-          <div class="t-head"><small>2026 · GitHub 提交记录</small><span class="sample" id="sampleTag" hidden>示例数据</span></div>
-          <div class="tree-wrap"><svg viewBox="-4 -34 332 408" role="img" aria-label="用 2026 年每天的提交次数拼成的一棵圣诞树，365 格，今天以后的格子是空的"></svg></div>
-          <div class="legend">少 <i style="--c:rgba(255,255,255,.14)"></i><i style="--c:#0E4429"></i><i style="--c:#006D32"></i><i style="--c:#26A641"></i><i style="--c:#39D353"></i> 多 · <i style="--c:#E5383B"></i><i style="--c:#F2B705"></i> 14 次以上</div>
+          <div class="t-head"><small>2026 · 一格一天</small></div>
+          <div class="tree-wrap"><svg viewBox="-4 -34 332 408" role="img" aria-label="用 2026 年的 365 天拼成的一棵圣诞树：过去的日子是绿色，有东西上线的日子是金色，今天以后的格子是空的"></svg></div>
+          <ul class="sr" id="mileList" aria-label="今年有东西上线的日子"></ul>
+          <div class="legend"><i style="--c:#006D32"></i><i style="--c:#26A641"></i> 过去的日子 · <i style="--c:#F2B705"></i> 有东西上线 ·<i class="fut"></i> 还没到</div>
           <div class="tip" aria-hidden="true"></div>
         </div>
-        <div class="tile glass"><small>今年的提交</small><div class="big" id="rTotal">0</div><div class="lbl">次，截至今天</div></div>
-        <div class="tile glass"><small>最长连续</small><div class="big"><span id="rStreak">0</span><span class="unit">天</span></div><div class="lbl">每天都有提交</div></div>
-        <div class="tile glass"><small>最忙的一天</small><div class="big"><span id="rBusyN">0</span><span class="unit">次</span></div><div class="lbl" id="rBusy">—</div></div>
-        <div class="tile glass"><small>12.25</small><div class="big">359</div><div class="lbl">圣诞这天长到第 359 格</div></div>
+        <div class="tile glass"><small>今年已经过去</small><div class="big"><span id="rPast">0</span><span class="unit">天</span></div><div class="lbl" id="rLeft">—</div></div>
+        <div class="tile glass"><small>有东西上线的日子</small><div class="big"><span id="rLaunch">0</span><span class="unit">天</span></div><div class="lbl">就是树上金色的格子</div></div>
+        <div class="tile glass"><small>最近一次上线</small><div class="strong" id="rLast">—</div><div class="lbl" id="rLastDay"></div></div>
+        <div class="tile glass"><small>12.25</small><div class="big">359</div><div class="lbl">圣诞是今年的第 359 天</div></div>
         <a class="tile glass t-red" href="/qinggong/"><small>年度作品</small><div class="strong">清宫诡事录</div><div class="lbl">龙袍前夜 · Demo v0.1，11.26 上线</div><span class="go">去玩 →</span></a>
         <a class="tile glass" href="/projects/"><small>这一年</small><div class="strong">做的小东西</div><div class="lbl">液态金属首页、有机合成模拟器……</div><span class="go">都在项目页 →</span></a>
       </div>
@@ -178,9 +197,9 @@ footer small{font-size:13px;color:var(--faint)}
       <div class="gift-copy">
         <span class="chip">Holiday 2026</span>
         <h2>Merry<br>Christmas</h2>
-        <p>树上挂的不是彩球，是十块会变形的玻璃。碰一下，它们会弹一下、换个形状。</p>
+        <p>树上挂的不是彩球，是十块会变形的玻璃。碰一下，它们会弹一下、换个形状。礼物是两张圣诞壁纸，平安夜拆开。</p>
         <button class="fab" type="button" id="fab">拆礼物</button>
-        <div class="gift-card" id="giftCard" hidden><small>礼物</small><b>还在包装</b><span>12.24 拆开。</span></div>
+        <div class="gift-card" id="giftCard" hidden></div>
       </div>
       <div class="shapes"><canvas role="img" aria-label="薄荷绿背景上有浅绿色的大字 2026，前面十块带颜色的磨砂玻璃形状叠成一棵树，顶上是一颗琥珀色五角形"></canvas></div>
     </div>
@@ -207,20 +226,34 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const smooth=(a,b,v)=>{const x=clamp((v-a)/(b-a),0,1);return x*x*(3-2*x)};
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function watch(el,cb,margin){if(!('IntersectionObserver' in window)){cb(true);return}new IntersectionObserver(function(es){es.forEach(function(e){cb(e.isIntersecting)})},{rootMargin:margin||'80px'}).observe(el)}
-function sizeTo(el,cv,maxD){const b=el.getBoundingClientRect(),d=Math.min(dpr(),maxD||2);cv.width=Math.max(1,Math.round(b.width*d));cv.height=Math.max(1,Math.round(b.height*d));return[b.width,b.height,d]}
+/* canvas backing store: device pixels, but never more than ~4 MP so huge screens stay smooth */
+function sizeTo(el,cv,maxD){const b=el.getBoundingClientRect(),d=Math.min(dpr(),maxD||2,Math.sqrt(4e6/Math.max(1,b.width*b.height)));cv.width=Math.max(1,Math.round(b.width*d));cv.height=Math.max(1,Math.round(b.height*d));return[b.width,b.height,d]}
 
-/* ---------- 2026 data ----------
-   SAMPLE = true: DAYS are invented. Before launch, replace DAYS with the real daily commit counts
-   (365 integers, Jan 1 first) and set SAMPLE to false; the "示例数据" tag then disappears. */
-const YEAR=2026,SAMPLE=true;
-const DAYS=(function(){const r=mulberry(2026),B=[[40,58,2.2],[95,120,1.6],[180,205,2.4],[300,331,3.4]],C=[];
-  for(let d=0;d<365;d++){const wd=new Date(YEAR,0,1+d).getDay();let l=(wd===0||wd===6)?3.4:1.5;for(const b of B)if(d>=b[0]&&d<=b[1])l*=b[2];C.push(r()<.26?0:Math.round(l*(.3+r()*1.9)))}return C})();
-const TODAY=(function(){const n=new Date();return clamp(Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(YEAR,0,1))/864e5),-1,364)})();
+/* ---------- 2026, one cell per day ----------
+   Days gone by are lit (two greens alternating by month), days still to come are dim, and the days something
+   of mine went live are gold. MILESTONES holds real dates only; add new launches here. */
+const YEAR=2026;
+const MILESTONES=[
+  {date:'2026-02-16',label:'马年新春祝福页上线',url:null},
+  {date:'2026-03-07',label:'Nazario 量化骨架上线',url:'/Nazario/'},
+  {date:'2026-10-24',label:'学术军备竞赛看板上线',url:'/league-view/'},
+  {date:'2026-10-31',label:'个人域名启用',url:'/'},
+  {date:'2026-11-01',label:'主站与有机模拟器上线',url:'/projects/'},
+  {date:'2026-11-26',label:'清宫诡事录 Demo 发布',url:'/qinggong/'},
+  {date:'2026-12-23',label:'圣诞页上线',url:null}
+];
+/* ?day=2026-12-24 previews the page as on that date (for review); otherwise the visitor's own clock */
+const DAY_OVERRIDE=(function(){const q=new URLSearchParams(location.search).get('day');return q&&/^\d{4}-\d{2}-\d{2}$/.test(q)?new Date(+q.slice(0,4),+q.slice(5,7)-1,+q.slice(8,10),12):null})();
+const now=()=>DAY_OVERRIDE?new Date(DAY_OVERRIDE):new Date();
+const TODAY=(function(){const n=now();return clamp(Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(YEAR,0,1))/864e5),-1,364)})();
+const doy=s=>Math.round((new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))-new Date(YEAR,0,1))/864e5);
+const MILE={};MILESTONES.forEach(function(m){MILE[doy(m.date)]=m});
+const dayName=d=>{const t=new Date(YEAR,0,1+d);return(t.getMonth()+1)+' 月 '+t.getDate()+' 日'};
 /* the tree: four tiers of odd-width rows plus a 3-wide trunk = 365 cells. Filled bottom-up, so Jan 1 is the trunk and Dec 31 the tip;
    Dec 25 lands in the middle of the third row from the top. */
 const ROWS=[1,3,5,7,9,5,7,9,11,13,15,9,11,13,15,17,19,21,13,15,17,19,21,23,25,27,3,3,3,3,3];
 const CELLS=(function(){const out=[];let d=0;for(let r=ROWS.length-1;r>=0;r--){const w=ROWS[r];for(let k=0;k<w;k++)out.push({col:(27-w)/2+k,row:r,d:d++,trunk:r>=26})}return out})();
-function kind(c){if(c.d>TODAY)return'future';const v=DAYS[c.d];if(v>=14&&!c.trunk)return c.d%2?'red':'gold';const l=v===0?0:v<=2?1:v<=5?2:v<=9?3:4;return(c.trunk?'b':'g')+l}
+function kind(c){if(c.d>TODAY)return'future';if(MILE[c.d])return'mile';if(c.d===TODAY)return'today';return(c.trunk?'b':'g')+(new Date(YEAR,0,1+c.d).getMonth()%2+1)}
 
 /* ---------- nav turns light over the gift section ---------- */
 (function(){const nav=document.getElementById('nav'),gift=document.getElementById('gift');
@@ -232,8 +265,8 @@ function kind(c){if(c.d>TODAY)return'future';const v=DAYS[c.d];if(v>=14&&!c.trun
   let W=0,H=0,D=1,vis=false,raf=0,t=0,yaw=.4,vy=.005,drag=null,m=0,mt=0,hold=0,S=1,p=0,GP=10;
   const small=matchMedia('(max-width:640px)').matches,N=small?1300:2100,rnd=mulberry(1225);
   const COL={w:[255,244,224],g:[255,196,90],r:[255,70,70],e:[90,220,140]};
-  const GRID={future:[[255,255,255],.08],g0:[[255,255,255],.14],g1:[[40,130,75],.75],g2:[[38,166,65],.85],g3:[[57,211,83],.95],g4:[[140,245,160],1],
-    b0:[[255,255,255],.14],b1:[[120,80,50],.8],b2:[[150,100,62],.85],b3:[[180,125,78],.95],b4:[[215,160,100],1],red:[[255,70,72],1],gold:[[255,200,60],1]};
+  const GRID={future:[[255,255,255],.08],g1:[[38,150,70],.8],g2:[[70,205,100],.9],b1:[[140,95,60],.85],b2:[[185,130,82],.95],
+    mile:[[255,200,60],1],today:[[255,255,255],1],gold:[[255,200,60],1]};
   const P=[],SV=[];
   for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?.042:.1;SV.push([Math.cos(a)*rr,Math.sin(a)*rr])}
   for(let i=0;i<N;i++){
@@ -276,7 +309,9 @@ function kind(c){if(c.d>TODAY)return'future';const v=DAYS[c.d];if(v>=14&&!c.trun
     ctx.globalCompositeOperation='source-over';
   }
   function step(){t++;const G=smooth(.18,.72,p);if(!drag){vy+=(.005-vy)*.02;yaw+=vy*(1-G)}if(hold>0){hold--;if(!hold)mt=0}if(p>.02)mt=0;m+=(mt-m)*.05}
-  function frame(){step();draw();raf=vis&&!reduce?requestAnimationFrame(frame):0}
+  /* once the grid has formed (p >= .72) the picture is still: only redraw when scrolling changes it */
+  let drawnP=-1;
+  function frame(){step();if(!(p>=.72&&p===drawnP&&!drag)){draw();drawnP=p}raf=vis&&!reduce?requestAnimationFrame(frame):0}
   function readScroll(){
     const r=sec.getBoundingClientRect(),span=sec.offsetHeight-innerHeight;p=span>0?clamp(-r.top/span,0,1):0;
     st.style.setProperty('--o1',(1-clamp(p/.1,0,1)).toFixed(3));
@@ -302,31 +337,47 @@ function kind(c){if(c.d>TODAY)return'future';const v=DAYS[c.d];if(v>=14&&!c.trun
 /* ---------- 2 · recap: commit tree, numbers, and the snowy night behind the glass ---------- */
 (function(){
   const sec=document.getElementById('recap'),tile=document.getElementById('treeTile'),svg=tile.querySelector('svg'),tip=tile.querySelector('.tip');
-  if(SAMPLE)document.getElementById('sampleTag').hidden=false;
-  const FILL={future:'rgba(255,255,255,0)',g0:'rgba(255,255,255,.12)',g1:'#0E4429',g2:'#006D32',g3:'#26A641',g4:'#39D353',b0:'rgba(255,255,255,.12)',b1:'#4A2E1C',b2:'#6B4329',b3:'#8F5D38',b4:'#B9804E',red:'#E5383B',gold:'#F2B705'};
+  const FILL={future:'rgba(255,255,255,0)',g1:'#006D32',g2:'#26A641',b1:'#6B4329',b2:'#8F5D38',mile:'#F2B705',today:'#FFFFFF'};
   let html='<g class="cells">';
-  for(const c of CELLS){const k=kind(c);html+='<rect x="'+c.col*12+'" y="'+c.row*12+'" width="10" height="10" rx="2.6" fill="'+FILL[k]+'"'+(k==='future'?' stroke="rgba(255,255,255,.3)" stroke-dasharray="2 2"':'')+' data-d="'+c.d+'" style="--i:'+c.d+'"/>'}
+  for(const c of CELLS){const k=kind(c);html+='<rect x="'+c.col*12+'" y="'+c.row*12+'" width="10" height="10" rx="2.6" fill="'+FILL[k]+'"'+(k==='future'?' stroke="rgba(255,255,255,.3)" stroke-dasharray="2 2"':'')+(k==='mile'&&MILE[c.d].url?' class="link"':'')+' data-d="'+c.d+'" style="--i:'+c.d+'"/>'}
   html+='</g>';
   const xm=CELLS[358];html+='<rect x="'+(xm.col*12-2.5)+'" y="'+(xm.row*12-2.5)+'" width="15" height="15" rx="4" fill="none" stroke="#E5383B" stroke-width="1.8" pointer-events="none"/>';
   let sp='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?5:12;sp+=(k?'L':'M')+(162+rr*Math.cos(a)).toFixed(2)+' '+(-17+rr*Math.sin(a)).toFixed(2)}
   html+='<path d="'+sp+'Z" fill="#F2B705"/>';
   svg.innerHTML=html;
-  svg.addEventListener('pointerover',function(e){
-    const r=e.target.closest&&e.target.closest('rect[data-d]');if(!r){tip.classList.remove('on');return}
-    const d=+r.getAttribute('data-d'),dt=new Date(YEAR,0,1+d),rb=r.getBoundingClientRect(),tb=tile.getBoundingClientRect();
-    tip.textContent=(dt.getMonth()+1)+' 月 '+dt.getDate()+' 日 · '+(d>TODAY?'还没到':DAYS[d]+' 次提交');
-    tip.style.left=(rb.left+rb.width/2-tb.left)+'px';tip.style.top=(rb.top-tb.top)+'px';tip.classList.add('on');
+  /* mouse: hover shows the day, click on a gold cell opens it. touch: tap shows the day (and stays up),
+     a second tap on the same gold cell opens it, a tap anywhere else closes the label */
+  let picked=-1;
+  function show(r){
+    const d=+r.getAttribute('data-d'),rb=r.getBoundingClientRect(),tb=tile.getBoundingClientRect(),ms=MILE[d];
+    tip.textContent=dayName(d)+(d>TODAY?' · 还没到':ms?' · '+ms.label:d===TODAY?' · 今天':'');
+    const w=tip.offsetWidth,x=clamp(rb.left+rb.width/2-tb.left,w/2+8,tb.width-w/2-8);
+    tip.style.left=x+'px';tip.style.top=(rb.top-tb.top)+'px';tip.classList.add('on');
+  }
+  function hide(){tip.classList.remove('on');picked=-1}
+  svg.addEventListener('pointerover',function(e){if(e.pointerType==='touch')return;const r=e.target.closest&&e.target.closest('rect[data-d]');if(r)show(r);else hide()});
+  svg.addEventListener('pointerleave',function(e){if(e.pointerType!=='touch')hide()});
+  svg.addEventListener('pointerup',function(e){
+    const r=e.target.closest&&e.target.closest('rect[data-d]');if(!r){hide();return}
+    const d=+r.getAttribute('data-d'),link=r.classList.contains('link');
+    if(e.pointerType!=='touch'){if(link)location.href=MILE[d].url;return}
+    if(link&&picked===d){location.href=MILE[d].url;return}
+    show(r);picked=d;
   });
-  svg.addEventListener('pointerleave',function(){tip.classList.remove('on')});
-  let total=0,streak=0,run=0,busy=0;
-  for(let d=0;d<=TODAY;d++){total+=DAYS[d];run=DAYS[d]>0?run+1:0;if(run>streak)streak=run;if(DAYS[d]>DAYS[busy])busy=d}
-  const bd=new Date(YEAR,0,1+busy),elT=document.getElementById('rTotal'),elS=document.getElementById('rStreak'),elB=document.getElementById('rBusyN');
-  document.getElementById('rBusy').textContent=TODAY<0?'—':(bd.getMonth()+1)+' 月 '+bd.getDate()+' 日';
-  const fmt=n=>n.toLocaleString('en-US'),busyN=TODAY<0?0:DAYS[busy];
-  elT.textContent=fmt(total);elS.textContent=streak;elB.textContent=busyN;
+  document.addEventListener('pointerdown',function(e){if(picked>=0&&!svg.contains(e.target))hide()});
+  /* the same milestones as a real list for screen readers and keyboards */
+  document.getElementById('mileList').innerHTML=MILESTONES.filter(function(m){return doy(m.date)<=TODAY}).map(function(m){
+    return '<li>'+dayName(doy(m.date))+'：'+(m.url?'<a href="'+m.url+'">'+m.label+'</a>':m.label)+'</li>'}).join('');
+  /* numbers */
+  const past=TODAY+1,launched=MILESTONES.filter(function(m){return doy(m.date)<=TODAY}),last=launched[launched.length-1];
+  const elP=document.getElementById('rPast'),elL=document.getElementById('rLaunch');
+  document.getElementById('rLeft').textContent=past>=365?'这一年走完了':'还剩 '+(365-past)+' 天到 2027';
+  if(last){const a=document.getElementById('rLast');a.textContent=last.label;document.getElementById('rLastDay').textContent=dayName(doy(last.date))}
+  /* with motion on, start empty and let play() grow the tree and count up, so nothing visibly resets */
+  if(reduce){elP.textContent=past;elL.textContent=launched.length}else{elP.textContent='0';elL.textContent='0';tile.classList.add('pre')}
   function play(){
-    if(reduce)return;tile.classList.remove('play');void tile.offsetWidth;tile.classList.add('play');
-    const t0=performance.now();(function f(now){const q=Math.min(1,(now-t0)/1200),e=1-Math.pow(1-q,3);elT.textContent=fmt(Math.round(total*e));elS.textContent=Math.round(streak*e);elB.textContent=Math.round(busyN*e);if(q<1)requestAnimationFrame(f)})(t0);
+    if(reduce)return;tile.classList.remove('play','pre');void tile.offsetWidth;tile.classList.add('play');
+    const t0=performance.now();(function f(now){const q=Math.min(1,(now-t0)/1200),e=1-Math.pow(1-q,3);elP.textContent=Math.round(past*e);elL.textContent=Math.round(launched.length*e);if(q<1)requestAnimationFrame(f)})(t0);
   }
   /* sky: crimson glow + falling snow, drawn at 1x since the glass blurs it anyway */
   const cv=sec.querySelector('.sky'),cx=cv.getContext('2d'),srnd=mulberry(31),SN=[];
@@ -339,11 +390,16 @@ function kind(c){if(c.d>TODAY)return'future';const v=DAYS[c.d];if(v>=14&&!c.trun
     g.addColorStop(0,'rgba(160,20,44,.8)');g.addColorStop(.55,'rgba(80,10,24,.32)');g.addColorStop(1,'rgba(11,10,13,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
     gx=W*(.3+.05*Math.cos(tk*.0031));gy=H*(.85+.03*Math.sin(tk*.0027));g=cx.createRadialGradient(gx,gy,0,gx,gy,m*.4);
     g.addColorStop(0,'rgba(255,190,120,.22)');g.addColorStop(1,'rgba(255,190,120,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
-    for(const f of SN){const x=f.x*W,y=f.y*H;
-      if(f.big){const q=cx.createRadialGradient(x,y,0,x,y,f.r);q.addColorStop(0,'rgba(255,255,255,'+f.a+')');q.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=q;cx.beginPath();cx.arc(x,y,f.r,0,6.283);cx.fill()}
-      else{cx.globalAlpha=f.a;cx.fillStyle='#FFFFFF';cx.beginPath();cx.arc(x,y,f.r,0,6.283);cx.fill();cx.globalAlpha=1}}
+    cx.fillStyle='#FFFFFF';
+    for(const f of SN){const x=f.x*W,y=f.y*H;cx.globalAlpha=f.a;
+      if(f.big)cx.drawImage(FLAKE,x-f.r,y-f.r,f.r*2,f.r*2);else{cx.beginPath();cx.arc(x,y,f.r,0,6.283);cx.fill()}}
+    cx.globalAlpha=1;
   }
-  function loop(){tk++;for(const f of SN){f.y+=f.v;f.x+=Math.sin(tk*.01+f.ph)*.0003;if(f.y>1.02){f.y=-.02;f.x=Math.random()}}paint();raf=vis&&!reduce?requestAnimationFrame(loop):0}
+  /* soft flake drawn once, reused for every big flake */
+  const FLAKE=document.createElement('canvas');FLAKE.width=FLAKE.height=64;
+  (function(){const g=FLAKE.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#fff');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64)})();
+  /* snow moves every frame but repaints at ~30fps: the glass above re-blurs it on each paint */
+  function loop(){tk++;for(const f of SN){f.y+=f.v;f.x+=Math.sin(tk*.01+f.ph)*.0003;if(f.y>1.02){f.y=-.02;f.x=Math.random()}}if(tk%2===0)paint();raf=vis&&!reduce?requestAnimationFrame(loop):0}
   function resize(){const r=sizeTo(sec,cv,1);W=r[0];H=r[1];D=r[2];paint()}
   resize();
   if('ResizeObserver' in window)new ResizeObserver(resize).observe(sec);else addEventListener('resize',resize);
@@ -418,7 +474,19 @@ function kind(c){if(c.d>TODAY)return'future';const v=DAYS[c.d];if(v>=14&&!c.trun
   });
   cv.addEventListener('pointerleave',function(){if(hover>=0)SH[hover].ts=1;hover=-1});
   cv.addEventListener('click',function(){if(hover<0)wave()});
-  document.getElementById('fab').addEventListener('click',function(){wave();const card=document.getElementById('giftCard');card.hidden=false;document.getElementById('live').textContent='礼物还在包装，12.24 拆开。'});
+  /* the gift: two wallpapers, opened from Christmas Eve (visitor's local time); before that a countdown */
+  const card=document.getElementById('giftCard'),EVE=new Date(YEAR,11,24);let tick=0,shown='';
+  function fillCard(){
+    const left=EVE-now();let html,say;
+    if(left<=0){clearInterval(tick);
+      html='<small>礼物 · 圣诞壁纸</small><b>拿去用吧</b><span>和开场那棵树是同一棵。</span><div class="dl"><a href="wallpaper-desktop.png" download="naza-christmas-2026-desktop.png">电脑壁纸<small>2560×1440</small></a><a href="wallpaper-phone.png" download="naza-christmas-2026-phone.png">手机壁纸<small>1179×2556</small></a></div>';
+      say='礼物拆开了：两张圣诞壁纸，可以下载。';
+    }else{const h=Math.ceil(left/36e5),d=Math.floor(h/24),t=(d?d+' 天 ':'')+(h%24)+' 小时';
+      html='<small>礼物</small><b>平安夜拆开</b><span>还有 '+t+'。到时候再来按一下。</span>';say='礼物平安夜拆开，还有 '+t+'。'}
+    if(html!==shown){card.innerHTML=html;shown=html}
+    return say;
+  }
+  document.getElementById('fab').addEventListener('click',function(){wave();const say=fillCard();card.hidden=false;document.getElementById('live').textContent=say;clearInterval(tick);if(EVE-now()>0)tick=setInterval(fillCard,60000)});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(W){paintBg();draw()}});
   resize();
   if('ResizeObserver' in window)new ResizeObserver(resize).observe(box);else addEventListener('resize',resize);

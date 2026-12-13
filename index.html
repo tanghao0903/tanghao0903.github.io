@@ -10,6 +10,12 @@
   if(k<20261205||k>20261212)return;
   try{if(sessionStorage.getItem('went1205'))return;sessionStorage.setItem('went1205','1')}catch(e){}
   location.replace('/1205/'+location.search);})();
+/* Christmas 2026: from Dec 23 to Dec 26 (visitor's local date) the home page opens on /christmas/, once per browser
+   session, so coming back to the home page afterwards still works. From Dec 27 this does nothing. */
+(function(){var d=new Date(),k=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+  if(k<20261223||k>20261226)return;
+  try{if(sessionStorage.getItem('wentXmas'))return;sessionStorage.setItem('wentXmas','1')}catch(e){return}
+  location.replace('/christmas/'+location.search);})();
 </script>
 <title>Naza Tang</title>
 <meta name="description" content="欢迎访问 Naza Tang 的个人网站">
