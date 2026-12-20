@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Explore Naza Tang’s landing pages and interactive tools, then prepare a project brief in your browser.">
+<title>Naza Tang — Web development</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+:root{--paper:#faf9f6;--ink:#191918;--gray:#5d5c57;--line:#d9d8d1;--orange:#ff571c;--mono:Consolas,'Courier New',monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Arial,'Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+h1,h2,h3,p{margin:0}
+a,button{color:inherit;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,transform .22s}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;padding:0;background:none}
+a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,input:focus,textarea:focus{outline:3px solid #be430a;outline-offset:3px}
+.wrap{width:min(87%,1280px);margin:auto}
+.icon{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+header,nav,.row,.logo,.actions,.btn,.tag,.formhead,.artbar,.sectionTitle,.go,footer,.links{display:flex;align-items:center}
+header,.row,.sectionTitle,.formhead,footer{justify-content:space-between}
+header{height:86px;border-bottom:1px solid var(--line);position:relative;z-index:3}
+.logo{gap:11px;font-size:23px;font-weight:700;letter-spacing:-1.1px;line-height:1}
+.logo svg{width:39px;height:34px;color:var(--orange)}
+nav{gap:clamp(20px,2.65vw,44px);font-size:15px}
+nav a:hover,.textlink:hover,footer a:hover,summary:hover{color:#bd3908}
+.actions{gap:26px;font-size:15px}
+.btn{display:inline-flex;gap:20px;justify-content:center;border-radius:99px;min-height:50px;font-size:15px;line-height:1.3;font-weight:600;padding:13px 23px;background:var(--ink);color:white}
+.btn:hover,.circle:hover{background:#343432;transform:translateY(-2px);color:white}
+.btn.small{min-height:42px;font-size:14px;padding:11px 19px;gap:13px}
+.btn.hot{background:var(--orange);color:#160f0c}
+.btn.hot:hover{background:#ff703e}
+.textlink{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+
+#menu{display:none}
+.hero{display:grid;grid-template-columns:56% 44%;align-items:center;position:relative;padding:clamp(50px,5.2vw,78px) 0 clamp(62px,6.2vw,96px)}
+.intro{z-index:1;pointer-events:none}
+.intro a{pointer-events:auto}
+.tag,.micro{font:13px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.065em}
+.tag{gap:10px;margin-bottom:25px}
+.tag:before{content:'';width:9px;height:9px;border-radius:50%;background:var(--orange)}
+h1{font-size:clamp(54px,6.05vw,90px);line-height:1.015;font-weight:600;letter-spacing:-.059em;margin-left:-.055em}
+h1 span{color:var(--orange)}
+.intro p{font-size:clamp(17px,1.4vw,21px);line-height:1.5;letter-spacing:-.016em;color:var(--gray);max-width:26em;margin:24px 0 30px}
+.links{gap:28px;flex-wrap:wrap}
+.textlink{font-size:15px;font-weight:600;gap:10px}
+.textlink .icon{width:16px}
+.art{position:relative;margin:-32px -3% -40px 0;aspect-ratio:1.15}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:pan-y}
+.artbar{gap:10px;justify-content:flex-end;position:absolute;bottom:-3px;right:3%}
+.artbar .micro{font-size:11px;color:#65645f}
+.circle{width:37px;height:37px;display:grid;place-items:center;border:1px solid #bbbcb5;border-radius:50%}
+.section{border-top:1px solid var(--line);padding:55px 0 82px}
+#work{padding-top:35px}
+.sectionTitle{gap:16px;margin-bottom:29px}
+h2{font-size:clamp(34px,3.25vw,49px);line-height:1.12;letter-spacing:-.055em;font-weight:600}
+h2.mark{display:flex;align-items:center;gap:14px}
+.mark svg{width:.78em;height:.78em;fill:var(--orange)}
+.sectionTitle .micro{color:var(--gray);font-size:12px}
+.grid,.plans,.steps,.split,.fields{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,2.2vw,38px)}
+figure{margin:0;overflow:hidden;border-radius:15px;aspect-ratio:1.6;background:#151516}
+figure img{width:100%;height:100%;display:block;transition:transform .55s}
+.project:hover img{transform:scale(1.035)}
+.project h3{margin:19px 0 5px;line-height:1.3;letter-spacing:-.04em;font-size:clamp(22px,2vw,30px)}
+.project .go{gap:10px;justify-content:space-between}
+.project .go svg{width:24px;height:24px}
+.project p,.plan p,.steps p,.sub,details p,.hint{color:var(--gray);max-width:54ch}
+.plans,.steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.plan{border:1px solid var(--line);padding:clamp(20px,2.25vw,35px);border-radius:16px;display:flex;flex-direction:column;background:#fff}
+.plan:first-child{background:#20201f;color:white;border-color:transparent}
+.plan:first-child p,.plan:first-child .micro{color:#d1d0c9}
+.plan:first-child .btn{background:var(--orange);color:var(--ink)}
+.plan:first-child .btn:hover{background:#ff763f}
+.plan .micro{color:var(--gray);letter-spacing:.03em;font-size:12px;margin:4px 0 16px}
+.plan p{flex-grow:1;font-size:15px;margin-bottom:23px}
+.plan h3,.steps h3{font-size:21px;letter-spacing:-.04em}
+
+
+
+
+.sub{margin:-10px 0 25px;max-width:74ch}
+.hint{margin:17px 0 0;font-size:14px;max-width:90ch}
+.steps article{padding:10px 8% 0 0}
+.steps .micro{display:block;color:#bb420f;margin-bottom:20px}
+.steps p{margin-top:8px}
+.split{grid-template-columns:35fr 65fr}
+details{border-bottom:1px solid var(--line)}
+summary{display:flex;gap:20px;justify-content:space-between;align-items:center;list-style:none;font-size:19px;letter-spacing:-.02em;font-weight:600;padding:19px 0;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';font-size:26px;font-weight:400;line-height:1}
+details[open] summary:after{content:'−'}
+details:first-child summary{padding-top:4px}
+details p{margin-bottom:22px}
+#brief .sub{margin-top:18px;max-width:32ch}
+.fields{gap:18px}
+label{display:block;font-size:14px;font-weight:600;min-width:0}
+input,select,textarea{font-size:16px;font-weight:400;display:block;background:white;width:100%;min-width:0;border:1px solid #cdccc6;border-radius:9px;padding:11px 12px;margin-top:6px}
+textarea{resize:vertical}
+.big{grid-column:1/-1}
+#result{margin-top:22px}
+#output{background:#fffefc;font:14px/1.6 var(--mono);margin:12px 0}
+#feedback{font-size:15px;color:#99400c;margin-top:10px}
+form .links{margin-top:22px}
+footer{border-top:1px solid var(--line);padding:26px 0;gap:10px;color:var(--gray);font-size:14px}
+
+
+@media(max-width:1040px){
+.wrap{width:90%}.art{margin:0 -2% 0 0}.artbar{bottom:-21px}.hero{padding:58px 0}.section{padding-bottom:62px}
+.plans{gap:10px}.plan h3{font-size:19px}.split{grid-template-columns:30fr 70fr}
+}
+@media(max-width:860px){
+header{height:72px}.logo{font-size:21px;gap:8px}.logo svg{width:32px}
+#menu{display:grid}.actions{gap:15px}nav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--paper);padding:10px 0 18px;border-block:1px solid var(--line)}
+nav.open{display:grid;gap:0;box-shadow:0 20px 20px -20px #0003}nav a{padding:12px 2px}
+.hero{grid-template-columns:57% 43%}h1{font-size:6.05vw}.intro p{max-width:90%;font-size:16px}
+.links{gap:16px}.btn{gap:12px;padding:12px 18px}
+.plans,.split{grid-template-columns:1fr}.plans{gap:14px}
+.plan{padding:25px}.plan p{max-width:100%}
+#brief .sub{margin-bottom:0;max-width:62ch}.steps{gap:8px}.steps h3{font-size:19px}
+}
+@media(max-width:700px){
+.wrap{width:89%}header .btn.small{display:none}
+.hero{display:flex;flex-direction:column;align-items:stretch;padding:41px 0 28px}
+h1{font-size:min(11.15vw,68px);line-height:1.04;letter-spacing:-.056em}
+.tag{margin-bottom:16px;font-size:11px}
+.intro p{max-width:28em;margin:16px 0 22px;font-size:16px}.links{gap:22px}
+.art{width:min(100%,405px);align-self:center;aspect-ratio:1.34;margin:16px 0 12px}
+.artbar{right:0;bottom:-12px;gap:7px}.artbar .micro{font-size:10px}
+.grid,.steps,.fields{grid-template-columns:1fr}.grid{gap:32px}
+.section,#work{padding:32px 0 48px}.sectionTitle{margin-bottom:20px;gap:10px;flex-wrap:wrap}
+h2{font-size:31px}h2.mark{gap:9px}.sectionTitle .micro{font-size:10px;letter-spacing:0}
+.project h3{margin-top:13px}.project p,.steps p,details p,.sub{font-size:15px}
+.steps article{padding:12px 0}.steps .micro{margin-bottom:6px}
+.sub{margin:-4px 0 20px}
+footer{flex-wrap:wrap;font-size:13px}summary{font-size:17px}
+}
+@media(max-width:400px){.sectionTitle .micro{width:100%;font-size:11px}.links{gap:15px}.btn,.textlink{font-size:14px}.btn{padding:12px 16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style></head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="arr" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+<symbol id="star" viewBox="0 0 32 32"><path id="spoke" d="M13.45 0h5.1v32h-5.1z"/><use href="#spoke" transform="rotate(45 16 16)"/><use href="#spoke" transform="rotate(90 16 16)"/><use href="#spoke" transform="rotate(135 16 16)"/></symbol>
+</svg>
+<div class="wrap">
+<header>
+<a class="logo" href="#top"><svg viewBox="0 0 40 34" aria-hidden="true"><path fill="currentColor" d="M0 32 8 2h8l10 18 5-18h9l-8 30h-8L14 14 9 32Z"/></svg>Naza Tang</a>
+<nav id="nav"><a href="#work">Work</a><a href="#services">Services</a><a href="#process">Process</a><a href="#faq">FAQ</a></nav>
+<div class="actions">
+<a href="#brief" class="btn small"><span>Project brief</span><svg class="icon"><use href="#arr"/></svg></a>
+<button id="menu" aria-controls="nav" aria-expanded="false" class="circle" aria-label="Menu"><svg class="icon" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg></button>
+</div></header>
+<main>
+<section class="hero">
+<div class="intro">
+<div class="tag">Independent web developer</div>
+<h1><bdi>Landing pages &amp;</bdi><br><bdi>interactive tools</bdi><span>.</span></h1>
+<p>I’m Naza. I turn your designs and ideas into responsive websites. Get a fixed quote up front and review a working preview, all by text.</p>
+<div class="links"><a class="btn hot" href="#brief"><span>Build a brief</span><svg class="icon"><use href="#arr"/></svg></a>
+<a class="textlink" href="#services"><span>View services</span><svg class="icon"><use href="#down"/></svg></a></div>
+</div>
+<div class="art"><canvas id="shape" aria-hidden="true"></canvas><div class="artbar">
+<span class="micro" aria-live="polite" id="fig">Fig. 01 / Knot</span>
+<button class="circle" id="shuffle" aria-label="Change shape" title="Change shape"><svg class="icon" viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg></button>
+</div></div>
+</section>
+<section class="section" id="work">
+<div class="sectionTitle"><h2 class="mark"><svg><use href="#star"/></svg><span>Selected work</span></h2><span class="micro">Personal projects</span></div>
+<div class="grid">
+<a class="project" href="https://nazajtang.work/qinggong/" target="_blank" rel="noopener noreferrer">
+<figure><img src="./qinggong.webp" alt="Qing Palace game landing page"></figure>
+<h3 class="go"><span>Qing Palace · Night Watch</span><svg class="icon"><use href="#arr"/></svg></h3>
+<p>A game landing page with a lantern that follows your cursor. Explore the story, watch the trailer and find the demo.</p></a>
+<a class="project" href="https://nazajtang.work/organic-sim/" target="_blank" rel="noopener noreferrer">
+<figure><img src="./organic-sim.webp" alt="Organic Sim learning interface"></figure>
+<h3 class="go"><span>Organic Sim</span><svg class="icon"><use href="#arr"/></svg></h3>
+<p>An interactive chemistry lab. Step through a reaction, see which bonds change and check your understanding with a quiz.</p></a>
+</div></section>
+<section class="section" id="services">
+<div class="sectionTitle"><h2>Services</h2></div>
+<p class="sub">Choose a starting point. I’ll confirm scope, pricing and timing in writing after reviewing your brief.</p>
+<div class="plans" id="plans"></div>
+<p class="hint">Both page packages include mobile and desktop layouts, one round of revisions, source files and setup notes. Deployment, hosting, backend work, accounts, payments, paid assets and ongoing maintenance are excluded.</p>
+</section>
+<section class="section" id="process">
+<div class="sectionTitle"><h2>How it works</h2></div>
+<div class="steps">
+<article><span class="micro">01 / 03</span><h3>Share your brief</h3><p>Use the form to outline your goals, materials and deadline. Copy the brief into our existing conversation.</p></article>
+<article><span class="micro">02 / 03</span><h3>Review a working page</h3><p>Once we agree on price, timing and what to test, I’ll build a preview you can try on your phone and computer.</p></article>
+<article><span class="micro">03 / 03</span><h3>Refine and hand over</h3><p>Send one list of changes. After revisions and approval, you’ll get the source files and instructions to run the site.</p></article>
+</div></section>
+<section class="section split" id="faq">
+<h2>FAQ</h2>
+<div>
+<details><summary>What if I don’t have a design?</summary><p>Choose Layout &amp; development. Send your final copy, images, brand assets and a reference or two. I’ll arrange the page around them. Logo design and copywriting are separate.</p></details>
+<details><summary>Do we need a call?</summary><p>We can handle everything in writing. If we met on a freelance platform, we’ll use that platform for messages, files and payment.</p></details>
+<details><summary>What counts as one revision?</summary><p>One list of in-scope edits to text, images or spacing after the preview. I’ll fix defects against the agreed brief separately and quote any extra sections or features before building them.</p></details>
+<details><summary>How do you price interactive tools?</summary><p>Describe one main action, the inputs, the rules and an expected result. For example, a visitor picks a size and sees its price. I’ll use that example to agree on acceptance criteria and quote the work.</p></details>
+</div></section>
+<section class="section split" id="brief">
+<div><h2>Project brief</h2>
+<p class="sub">This form creates a brief on your device. Nothing is sent or saved on a server. Leave out personal details, passwords, keys and private links.</p></div>
+<form id="form" autocomplete="off">
+<div class="fields">
+<label class="big"><span>Service</span><select id="service"></select></label>
+<label class="big"><span>Goal and audience (required)</span><textarea id="goal" rows="3" maxlength="1800" required placeholder="Introduce a game to indie players and invite them to try the demo."></textarea></label>
+<label><span>Pages</span><input id="pages" type="number" min="1" max="999" value="1" required></label>
+<label><span>Total sections</span><input id="sections" type="number" min="1" max="999" placeholder="1–5"></label>
+<label class="big"><span>Public design or reference links</span><input id="refs" maxlength="900" placeholder="https://…"></label>
+<label><span>Copy and images</span><select id="assets"><option>Unsure</option><option>Ready</option><option>Partly ready</option><option>Not ready</option></select></label>
+<label><span>Mobile design</span><select id="mobile"><option>Unsure</option><option>Available</option><option>Adapt from desktop</option></select></label>
+<label class="big"><span>Interactions and test cases</span><textarea id="interaction" maxlength="1500" rows="2" placeholder="What should happen? Give a sample input, rule and expected result."></textarea></label>
+<label><span>Preferred technology</span><input id="tech" maxlength="150" placeholder="HTML, CSS, JavaScript…"></label>
+<label><span>Deployment needed?</span><select id="deploy"><option>Source files only</option><option>Please quote separately</option><option>Unsure</option></select></label>
+<label><span>Budget</span><input id="budget" maxlength="100" placeholder="Amount and currency"></label>
+<label><span>Deadline and time zone</span><input id="deadline" maxlength="150" placeholder="Date, time, zone"></label>
+</div>
+<p class="hint" id="scope"></p>
+<div class="links"><button class="btn hot" type="submit"><span>Create brief</span><svg class="icon"><use href="#down"/></svg></button><button type="reset" class="textlink">Clear</button></div>
+<div id="result" hidden>
+<label><span>Your brief · Not sent</span><textarea id="output" readonly rows="10"></textarea></label>
+<button class="btn" id="copy" type="button">Copy brief</button>
+<div role="status" id="feedback"></div></div>
+</form></section>
+</main>
+<footer><span>Naza Tang · Web development</span><a href="#top">Back to top ↑</a></footer>
+</div>
+<script>
+const offers=[{id:'design',en:'Design to code',max:5},{id:'layout',en:'Layout & development',max:5},{id:'custom',en:'Interactive web tool'}];
+const $=id=>document.getElementById(id);
+const nameOf=s=>s.en,getService=id=>offers.find(s=>s.id===id);
+function plans(){
+ $('plans').replaceChildren();
+ for(const id of ['design','layout','custom']){
+ const s=getService(id), card=document.createElement('article');
+ const descriptions={
+ design:'Send an approved design, final copy and images. I’ll match the design and adapt it to smaller screens.',
+ layout:'Have content but no layout? I’ll arrange your copy and images into a clear page with one main call to action.',
+ custom:'A calculator, simulator or product selector. Send a sample input and the result you expect.'};
+ const detail=s.max?'1 page · Up to '+s.max+' sections':'One core interaction';
+ card.className='plan';
+ card.innerHTML='<h3>'+nameOf(s)+'</h3><div class="micro">'+detail+'</div><p>'+descriptions[id]+'</p><a class="btn" href="#brief">'+(s.max?'Choose package':'Describe your tool')+'<svg class="icon"><use href="#arr"/></svg></a>';
+ card.querySelector('a').onclick=()=>{$('service').value=id;invalidate()};
+ $('plans').append(card);
+ }
+}
+function notice(){
+ const s=getService($('service').value);
+ if(!s.max)return 'An example helps me quote the interaction and timeline.';
+ if(+$('pages').value>1||+$('sections').value>s.max||$('deploy').selectedIndex===1||$('interaction').value.trim())
+ return 'I’ll review the extra scope before quoting.';
+ return 'This package covers one static page with up to '+s.max+' sections.';
+}
+function invalidate(){
+ $('scope').textContent=notice();$('goal').setCustomValidity('');
+ $('result').hidden=true;$('output').value='';$('feedback').textContent='';
+}
+function makeBrief(){
+ const read=id=>$(id).value.trim()||'To confirm';
+ const lines=['Project brief'+' — '+nameOf(getService($('service').value))];
+ for(const id of ['goal','pages','sections','refs','assets','mobile','interaction','tech','deploy','budget','deadline']){
+ const label=$(id).parentNode.firstElementChild.textContent.replace(/ \(required\)/,'');
+ lines.push(label+': '+read(id));
+ }
+ $('output').value=lines.join('\n');$('result').hidden=false;
+ $('feedback').textContent='Not sent. Paste the brief into our conversation.';
+}
+$('form').oninput=invalidate;
+$('form').onreset=()=>queueMicrotask(invalidate);
+$('form').onsubmit=e=>{
+ e.preventDefault();
+ if(!$('goal').value.trim()){$('goal').setCustomValidity('Enter a project goal.');$('goal').reportValidity();return}
+ makeBrief();$('output').focus({preventScroll:true});$('result').scrollIntoView({block:'center'});
+};
+$('copy').onclick=async()=>{
+ const value=$('output').value;
+ if(!value)return;
+ try{await navigator.clipboard.writeText(value);if(value===$('output').value)$('feedback').textContent='Copied. Paste it into your conversation. Nothing was sent.'}
+ catch{if(value!==$('output').value)return;$('output').focus();$('output').select();$('feedback').textContent='Text selected. Use Ctrl/Cmd+C or long-press to copy. Nothing was sent.'}
+};
+function render(){
+ $('service').replaceChildren(...offers.map(s=>new Option(s.en,s.id)));
+ $('service').options[0].defaultSelected=true;
+ plans();invalidate();caption();
+}
+function menu(open){$('nav').classList.toggle('open',open);$('menu').setAttribute('aria-expanded',open)}
+$('menu').onclick=()=>{const open=!$('nav').classList.contains('open');menu(open);if(open)$('nav').querySelector('a').focus()};
+$('nav').onclick=()=>menu(false);
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!$('nav').classList.contains('open'))return;const inNav=$('nav').contains(document.activeElement);menu(false);if(inNav)$('menu').focus()});
+document.addEventListener('click',e=>{if(!e.target.closest('header'))menu(false)});
+// Draw cross-sections perpendicular to a closed space curve, back to front.
+const canvas=$('shape'),ctx=canvas.getContext('2d'),tau=Math.PI*2;
+let figure=0,tx=0,ty=0,frame=0;
+const sin=Math.sin,cos=Math.cos;
+const unit=v=>{const l=Math.hypot(...v);return v.map(n=>n/l)};
+const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
+function caption(){$('fig').textContent='Fig. 0'+(figure+1)+' / '+['Knot','Orbit','Wave'][figure]}
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.scale(dpr,dpr);
+ const a=.2+ty,b=-.38+tx,c=-.72;
+ function curve(t){
+ let x,y,z;
+ if(!figure){x=sin(t)+2*sin(2*t);y=cos(t)-2*cos(2*t);z=-1.21*sin(3*t)}
+ else if(figure===1){x=2.45*cos(t);y=1.7*sin(2*t);z=1.44*sin(t)}
+ else{x=2.3*cos(t);y=2.3*sin(t);z=1.14*cos(4*t)}
+ [x,z]=[x*cos(b)-z*sin(b),x*sin(b)+z*cos(b)];
+ [y,z]=[y*cos(a)-z*sin(a),y*sin(a)+z*cos(a)];
+ return [x*cos(c)-y*sin(c),x*sin(c)+y*cos(c),z];
+ }
+ const rings=[],n=[237,176,196][figure],r=[.84,.94,.92][figure];
+ let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+ for(let i=0;i<n;i++){
+ const t=tau*i/n,o=curve(t),dir=unit(curve(t+.001).map((v,j)=>v-o[j]));
+ const u=unit(cross(dir,[0,0,1])),v=cross(dir,u);
+ const path=new Path2D();
+ for(let j=0;j<=80;j++){
+ const f=tau*j/80,x=o[0]+r*(cos(f)*u[0]+sin(f)*v[0]),y=o[1]+r*(cos(f)*u[1]+sin(f)*v[1]);
+ path.lineTo(x,y);
+ left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+ }
+ path.closePath();rings.push({z:o[2],path});
+ }
+ const scale=Math.min(.96*w/(right-left),.96*h/(bottom-top));
+ ctx.translate(w/2-scale*(left+right)/2,h*.48-scale*(top+bottom)/2);ctx.scale(scale,scale);
+ ctx.lineWidth=Math.max(.88,w/400)/scale;ctx.strokeStyle='#ff530e';ctx.fillStyle='#faf9f6';
+ for(const ring of rings.sort((a,b)=>a.z-b.z)){ctx.fill(ring.path);ctx.stroke(ring.path)}
+}
+function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
+$('shuffle').onclick=()=>{figure=(figure+1)%3;caption();schedule()};
+canvas.onpointermove=e=>{
+ if(e.pointerType!=='mouse'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ tx=(e.offsetX/canvas.clientWidth-.5)*.56;ty=(e.offsetY/canvas.clientHeight-.5)*.56;schedule()
+};
+canvas.onpointerleave=()=>{tx=ty=0;schedule()};
+new ResizeObserver(schedule).observe(canvas);
+render();
+</script></body></html>
