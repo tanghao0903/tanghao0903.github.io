@@ -63,6 +63,13 @@
 .feat em{font-style:normal;font-family:var(--cn);font-size:12px;letter-spacing:.04em;color:#a9b4c8}
 .feat .go{margin-left:6px;font-size:14px;color:var(--pink);transition:transform .2s}
 .feat:hover .go,.feat:focus-visible .go{transform:translateX(3px)}
+/* studio: web-development services page */
+.studio{pointer-events:auto;display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:8px 2px;font-size:12px;letter-spacing:.22em;color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(0,240,255,.35);opacity:0;transition:color .2s,border-color .2s}
+.studio b{font-family:var(--cn);font-weight:500;letter-spacing:.12em;color:#e9f6ff}
+.studio .go{color:var(--pink);transition:transform .2s}
+.ready .studio{opacity:1;transition:opacity .6s 3.1s,color .2s,border-color .2s}
+.studio:hover,.studio:focus-visible{color:var(--pink);border-color:var(--pink);outline:none}
+.studio:hover .go,.studio:focus-visible .go{transform:translateX(3px)}
 /* phones: keep "NAZA TANG" on one line (disturb.js splits it into letters, which could otherwise wrap) */
 @media (max-width:600px){.glitch{font-size:10.5vw;white-space:nowrap}}
 @media (max-width:420px){.feat{gap:12px;padding-right:14px}.feat .thumb{width:72px;height:48px}.feat b{font-size:15px}.feat em{font-size:11px}}
@@ -93,6 +100,7 @@
       <span class="ft"><small>// 首推 · NEW DEMO</small><b>清宫诡事录 · 龙袍前夜</b><em>灰盒 Demo 开放下载 · Windows / Mac</em></span>
       <span class="go" aria-hidden="true">▸</span>
     </a>
+    <a class="studio" href="/studio/"><span>// STUDIO</span><b>网页开发服务</b><span class="go" aria-hidden="true">▸</span></a>
   </div>
 </section>
 
