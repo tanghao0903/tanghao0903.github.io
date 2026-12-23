@@ -275,7 +275,7 @@ cv.addEventListener('webglcontextlost',function(e){e.preventDefault();vis=false;
 cv.style.cursor='grab';cv.style.touchAction='pan-y';
 
 /* ================= go ================= */
-if(document.fonts&&document.fonts.load)document.fonts.load('1000 100px "Roboto Flex"','2026').then(function(){if(W){paint();draw()}},function(){});
+X.font('1000 100px "Roboto Flex"','2026').then(function(){if(W){paint();draw()}},function(){});
 resize();
 if('ResizeObserver' in window)new ResizeObserver(resize).observe(box);else addEventListener('resize',resize);
 const seen=function(v){vis=v;if(v){if(!grown)grown={t:t};kick()}};

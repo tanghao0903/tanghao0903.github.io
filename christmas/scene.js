@@ -140,13 +140,13 @@ precision highp float;layout(location=0) in vec2 aP;${CAM}
 uniform vec4 uRect;uniform float uZ,uDeep;out vec2 vUv;out vec3 vW;out float vL;
 void main(){vL=float(gl_InstanceID)/float(${LAYERS-1});vec3 w=vec3(uRect.xy+aP*uRect.zw,uZ-uDeep*(1.-vL));vUv=aP*.5+.5;vW=w;float z;gl_Position=proj(w,z);if(z<.05)gl_Position=vec4(2.,2.,2.,1.);}`;
 const fsText=`#version 300 es
-precision highp float;in vec2 vUv;in vec3 vW;in float vL;out vec4 o;uniform sampler2D uTex,uBev;uniform vec2 uHalf;uniform vec3 uEye;uniform float uA,uT,uLit;
+precision highp float;in vec2 vUv;in vec3 vW;in float vL;out vec4 o;uniform sampler2D uTex,uBev;uniform vec2 uHalf;uniform vec3 uEye;uniform float uA,uT,uLit,uFree;
 float B(vec2 u){return textureLod(uBev,u,0.).r;}
 void main(){
   vec2 uv=vec2(uHalf.x+vUv.x*uHalf.y,1.-vUv.y);float a=texture(uTex,uv).r;if(a<.02)discard;
   /* where this ray crosses the tree's own plane: the tree stands in front of the letters */
   float x0=uEye.x+(vW.x-uEye.x)*uEye.z/(uEye.z-vW.z),y0=uEye.y+(vW.y-uEye.y)*uEye.z/(uEye.z-vW.z),rad=.7*clamp((1.02-y0)*.5,0.,1.);
-  float occ=smoothstep(rad*.80,rad*1.1+.02,abs(x0));
+  float occ=max(uFree,smoothstep(rad*.80,rad*1.1+.02,abs(x0)));
   /* the slope of the blurred glyph rounds off every edge */
   vec2 e=vec2(1./1024.,1./280.)*1.2,g=vec2(B(uv+vec2(e.x,0.))-B(uv-vec2(e.x,0.)),B(uv-vec2(0.,e.y))-B(uv+vec2(0.,e.y)))*2.4;
   float gl=length(g),face=step(.97,vL),fl=.95+.05*sin(uT*2.1)+.03*sin(uT*5.3);
@@ -424,9 +424,15 @@ function edges(px,w,h){
   for(let k=0;k<3;k++){blur(f,g,1,w,w,h);blur(g,f,w,h,1,w)}
   return Uint8Array.from(f,v=>v+.5);
 }
+/* two halves, one each side of the tree. Four characters fill two each; two English words share one letter size,
+   each centred in its own half: beside the tree on wide screens, stacked above it on phones */
+const LATIN='"Roboto Flex","Inter","Helvetica Neue",Arial,sans-serif',latin=()=>/^[a-z ]+$/i.test(words);
+let wordsFor=null;
 function setWords(w){
-  words=w;const c=document.createElement('canvas');c.width=2048;c.height=560;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#000';x.fillRect(0,0,2048,560);x.fillStyle='#fff';x.textBaseline='middle';x.textAlign='center';
-  x.font='900 480px '+FONT;for(let i=0;i<4;i++)x.fillText(w[i],256+i*512,292);
+  words=w;wordsFor=phone;const c=document.createElement('canvas');c.width=2048;c.height=560;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#000';x.fillRect(0,0,2048,560);x.fillStyle='#fff';x.textBaseline='middle';x.textAlign='center';
+  if(latin()){const p=w.split(' '),f=n=>'800 extra-condensed '+n+'px '+LATIN;if('letterSpacing' in x)x.letterSpacing='.03em';x.font=f(200);const n=Math.min(400,200*992/Math.max(...p.map(t=>x.measureText(t).width)));x.font=f(n);x.textBaseline='alphabetic';
+    p.forEach(function(t,i){x.textAlign='center';x.fillText(t,512+i*1024+(phone||i?0:(992-x.measureText(t).width)*.22),280+n*.355)})}
+  else{x.font='900 480px '+FONT;for(let i=0;i<4;i++)x.fillText(w[i],256+i*512,292)}
   gl.bindTexture(gl.TEXTURE_2D,tTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,gl.RED,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   const b=edges(x.getImageData(0,0,2048,560).data,1024,280);gl.bindTexture(gl.TEXTURE_2D,tBev);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,1024,280,0,gl.RED,gl.UNSIGNED_BYTE,b);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
@@ -451,7 +457,7 @@ function resize(){
   const nw=Math.max(2,Math.round(w*DPR)),nh=Math.max(2,Math.round(h*DPR));if(nw===W&&nh===H&&fbo)return;W=nw;H=nh;
   cv.width=W;cv.height=H;free(fbo);freeMulti();mips.forEach(free);mips=[];fbo=target(W,H);
   let a=W,b=H;for(let i=0;i<6;i++){a=Math.max(2,a>>1);b=Math.max(2,b>>1);mips.push(target(a,b))}
-  const asp=W/H;phone=asp<.8;D0=5.9;visH=2*D0/F;visW=visH*asp;
+  const asp=W/H;phone=asp<.8;if(words&&wordsFor!==null&&wordsFor!==phone)setWords(words);D0=5.9;visH=2*D0/F;visW=visH*asp;
   if(visW<1.78){D0*=1.78/visW;visH=2*D0/F;visW=visH*asp}
   if(phone){const pt=Math.min(visW*.9/27,visH*.56/34);TILE=[0,visH*.5-visH*.385,pt]}
   else{const pt=visH*.82/34;TILE=[Math.min(visW*.22,visW*.5-14.5*pt),visH*.41-1.9*pt,pt]}
@@ -460,7 +466,7 @@ function resize(){
 }
 function shapeData(i){
   if(i===1)return flakeShape();if(i===2)return textShape([{t:'2026'}],Math.min(2.9,visW*.84),1.3);if(i===3)return globeShape();
-  if(i===4)return phone?textShape([{t:'圣诞'},{t:'快乐'}],visW*.8,1.9):textShape([{t:'圣诞快乐'}],Math.min(3.6,visW*.84),1.3);return tree}
+  if(i===4)return phone?textShape([{t:'Merry'},{t:'Christmas'}],visW*.86,1.5):textShape([{t:'Merry'},{t:'Christmas'}],Math.min(3,visW*.84),1.5);return tree}
 function upload(b,d){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW)}
 function morphTo(data,k){upload(bFrom,cur);upload(bTo,data);S.kFrom=S.kTo;S.kTo=k;cur=data;S.morph=reduce?1:0;wake()}
 
@@ -471,7 +477,7 @@ function toTree(){if(S.kTo===0&&!S.name)return;S.name=null;S.shape=0;morphTo(tre
 const CJK=/^[\p{scx=Han}\p{scx=Hira}\p{scx=Kana}\p{scx=Hang}]+$/u;
 function nameLines(name){const l=[...name];if(!phone||l.length<6)return[name];const m=Math.ceil(l.length/2);if(CJK.test(name))return[l.slice(0,m).join(''),l.slice(m).join('')];
   let at=-1;l.forEach((c,i)=>{if(/\s/.test(c)&&i&&i<l.length-1&&(at<0||Math.abs(i-m)<Math.abs(at-m)))at=i});return at<0?[name]:[l.slice(0,at).join('').trim(),l.slice(at+1).join('').trim()]}
-function nameShape(name){const r=nameLines(name),two=r.length>1;return textShape(r.map(t=>({t:t})).concat({t:'圣诞快乐',k:two||[...name].length<5?.42:.55}),Math.min(3.5,visW*.84),two?1.7:1.55)}
+function nameShape(name){const r=nameLines(name),two=r.length>1;return textShape(r.map(t=>({t:t})).concat({t:'Merry Christmas',k:two||[...name].length<5?.27:.4}),Math.min(3.5,visW*.84),two?1.7:1.55)}
 function spell(name){S.name=name;S.shape=-1;morphTo(nameShape(name),1)}
 function meteor(n){for(let i=0;i<n;i++)meteors.push({x:-.2+Math.random()*1.5,y:.65+Math.random()*.7,a:Math.PI+.42+Math.random()*.16,t:-i*(.16+Math.random()*.12),l:.5+Math.random()*.6,v:1.5+Math.random()*.9});wake()}
 const PAL=[[1.7,.75,.2],[1.6,.14,.16],[1.3,1.05,.7],[.2,1.1,.55]];
@@ -537,6 +543,7 @@ function update(dt){
   const d=S.dive,k=S.final;const dd=1-Math.pow(1-d,1.6);let dist=mix(D0,phone?1.12:.98,dd)*(k?1.12:1),ey=mix(.02,-.66,d),ly=mix(phone?-.02:-.12,.06,d);
   if(S.grid>0||S.mode==='recap'){const g=smooth(0,.8,Math.max(S.grid,S.mode==='recap'?1:0));dist=mix(dist,D0,g);ey=mix(ey,0,g);ly=mix(ly,0,g)}
   if(k){ey=0;ly=0}
+  const want=phone&&latin()?.33:0;S.up=S.up===undefined||reduce?want:S.up+(want-S.up)*(1-Math.exp(-dt*3));if(!k&&S.mode!=='recap'){const up=S.up*(1-d)*(1-S.grid);ey+=up;ly+=up}   /* room above the star for the two stacked words */
   cam=look([S.cx*.74*(1-d*.6)*(1-S.grid*.6),ey-S.cy*.30*(1-d*.6)*(1-S.grid*.5),dist],[0,ly,0]);
 }
 function common(p){gl.useProgram(p.p);const u=p.u;if(u.uEye)gl.uniform3fv(u.uEye,cam.eye);if(u.uCam)gl.uniform2f(u.uCam,cam.yaw,cam.pitch);if(u.uF)gl.uniform1f(u.uF,F);if(u.uRes)gl.uniform2f(u.uRes,W,H);if(u.uT)gl.uniform1f(u.uT,T);
@@ -559,9 +566,9 @@ function render(){
   /* characters */
   if(S.textA>.004&&words&&S.p<.16){u=common(P.text);gl.bindVertexArray(vQuad);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tTex);gl.uniform1i(u.uTex,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tBev);gl.uniform1i(u.uBev,1);gl.activeTexture(gl.TEXTURE0);gl.uniform1f(u.uZ,-.42);gl.uniform1f(u.uA,S.textA*(1-smooth(.02,.16,S.p)));
     gl.uniform1f(u.uLit,smooth(.35,1,S.intro)*(1+S.flash*1.1)+notes.reduce((a,n)=>a+n[1]*.25,0));
-    const vw=visW*(1+.5/D0),gap=phone?.12:Math.min(.47,vw*.1),half=Math.min((vw*.5*.955-gap),1.98),hh=half*560/1024/2,cy=phone?.86:.31;
-    gl.uniform1f(u.uDeep,phone?.16:.24);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-    for(let k=0;k<2;k++){gl.uniform4f(u.uRect,(k?1:-1)*(gap+half/2),cy,half/2,hh);gl.uniform2f(u.uHalf,k*.5,.5);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,LAYERS)}
+    const vw=visW*(1+.5/D0),gap=phone?.12:Math.min(.47,vw*.1),eng=latin(),half=eng&&!phone?Math.min(vw*.5*.955-Math.min(.38,vw*.09),2.3):Math.min((vw*.5*.955-gap),1.98),hh=half*560/1024/2,cy=phone?.86:.31;
+    const en=latin(),stack=en&&phone;gl.uniform1f(u.uDeep,en?(phone?.08:.12):phone?.16:.24);gl.uniform1f(u.uFree,stack?1:0);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    for(let k=0;k<2;k++){if(stack){const w=visW*.42;gl.uniform4f(u.uRect,0,k?1.42:1.42+w*.47,w,w*560/1024)}else gl.uniform4f(u.uRect,(k?1:-1)*((eng?Math.min(.38,vw*.09):gap)+half/2),eng?.40:cy,half/2,hh);gl.uniform2f(u.uHalf,k*.5,.5);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,LAYERS)}
     gl.blendFunc(gl.ONE,gl.ONE)}
   /* lights, first mirrored in the floor, then themselves */
   if(!(S.grid>=1&&S.tiles>=1&&S.bokeh<=0)){
@@ -680,12 +687,12 @@ let base=null;addEventListener('deviceorientation',function(e){if(e.gamma===null
 X.on('note',function(h){notes[noteI]=[h*.82+.04,1];noteI=(noteI+1)%4});
 
 /* ================= go ================= */
-function ready(){setWords(words||'圣诞快乐')}
+function ready(){setWords(words||'Merry Christmas')}
 X.scene={next:next,toTree:toTree,spell:spell,meteor:meteor,blizzard:blizzard,fireworks:fireworks,burst:burst,wave:wave,aurora:aurora,words:setWords,nextName:()=>SHAPES[(Math.max(0,S.shape)+1)%SHAPES.length].n,flash:v=>{S.flash=v;wake()},
   pick:d=>{S.pick=d;wake()},state:S,
   /* start once the fonts for the big characters are in (or after a short wait) */
-  start:function(w,after){words=w;let done=false;const go=function(){if(done)return;done=true;ready();resize();scroll();if(S.intro<1)S.introT=0;wake();if(after)after()};
-    const f=document.fonts&&document.fonts.load?document.fonts.load('900 200px "Noto Sans SC"',w):Promise.resolve();
+  start:function(w,after){words=w;let done=false;const go=function(){if(done)return;done=true;resize();ready();scroll();if(S.intro<1)S.introT=0;wake();if(after)after()};
+    const f=X.font(/^[a-z ]+$/i.test(w)?'800 extra-condensed 200px "Roboto Flex"':'900 200px "Noto Sans SC"',w);X.font('900 150px "Noto Sans SC"','Merry Christmas').catch(()=>{});X.font('800 extra-condensed 200px "Roboto Flex"','Merry Christmas').catch(()=>{});
     f.then(go,go);setTimeout(go,1200);f.then(function(){if(done)ready()},function(){})},
   /* debug: jump the clock forward */
   tick:function(s){if(!fbo)return;for(let i=0;i<s*30;i++)update(1/30);repick();render()}};

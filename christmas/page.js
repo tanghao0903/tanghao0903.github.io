@@ -23,8 +23,9 @@ function copyText(t,btn,el){
   const show=function(on){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.title=on?'关掉八音盒':'打开八音盒'};show(false);
   b.addEventListener('click',()=>X.sound.toggle());X.on('sound',show)})();
 function words(){const n=X.now(),d=(n.getMonth()+1)*100+n.getDate();
-  if(n.getFullYear()>X.YEAR||d>1226)return'新年快乐';return d===1224?'平安喜乐':'圣诞快乐'}
-$('words').textContent=words();
+  if(n.getFullYear()>X.YEAR||d>1226)return'新年快乐';return d===1224?'平安喜乐':'Merry Christmas'}
+function title(w){const h=$('words');h.textContent=w;h.lang=/^[a-z ]+$/i.test(w)?'en':'zh-CN'}
+title(words());
 
 /* ================= clocks ================= */
 function left(ms){const s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400);return(d?d+' 天 ':'')+two(Math.floor(s/3600)%24)+':'+two(Math.floor(s/60)%60)+':'+two(s%60)}
@@ -278,7 +279,7 @@ const cleanName=s=>[...String(s).normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/g
 function nameInHash(){const m=/^#to=(.+)$/.exec(location.hash);if(!m)return'';try{return cleanName(decodeURIComponent(m[1]))}catch(e){return''}}
 function greet(n){const s=$('sentTo');if(!s)return;s.textContent=n?n+'，这棵树是送给你的。':'';s.hidden=!n}
 let backAt=0;
-function arrive(n){if(!sc)return;sc.spell(n);clearTimeout(backAt);backAt=setTimeout(function(){if(sc.state.name===n&&!sc.state.final)sc.toTree()},8200);X.say(n+'，圣诞快乐')}
+function arrive(n){if(!sc)return;sc.spell(n);clearTimeout(backAt);backAt=setTimeout(function(){if(sc.state.name===n&&!sc.state.final)sc.toTree()},8200);X.say(n+'，Merry Christmas')}
 (function(){
   const f=$('cardForm'),i=$('cardName'),out=$('cardResult');if(!f)return;
   f.addEventListener('submit',function(e){
@@ -288,7 +289,7 @@ function arrive(n){if(!sc)return;sc.spell(n);clearTimeout(backAt);backAt=setTime
     const p=document.createElement('p');p.textContent=(sc?'亮了':'写好了')+'，把链接发给 '+n+' 吧。';
     const row=document.createElement('div');row.className='c-row';const l=document.createElement('span');l.className='c-link';l.textContent=location.host+'/christmas/#to='+n;
     const c=document.createElement('button');c.type='button';c.className='pill on';c.textContent='复制链接';c.addEventListener('click',()=>{l.textContent=url;copyText(url,c,l)});row.append(l,c);
-    if(navigator.share){const s=document.createElement('button');s.type='button';s.className='pill';s.textContent='分享';s.addEventListener('click',()=>navigator.share({title:'圣诞快乐',text:n+'，圣诞快乐。',url:url}).catch(function(){}));row.append(s)}
+    if(navigator.share){const s=document.createElement('button');s.type='button';s.className='pill';s.textContent='分享';s.addEventListener('click',()=>navigator.share({title:'Merry Christmas',text:n+'，Merry Christmas!',url:url}).catch(function(){}));row.append(s)}
     out.append(p,row);out.hidden=false;X.say(p.textContent);X.find('light');
   });
 })();
@@ -338,10 +339,10 @@ tracker();idle();
 
 /* ---------- midnight, Dec 25: only for pages open at that moment ---------- */
 function midnight(){
-  midnightDue=false;X.TODAY=X.today();const w=words();$('words').textContent=w;sawMid=true;store.set('xmasMidnight','1');dial();const d=$('dial');if(d)d.classList.remove('pre','play');if($('rPast'))$('rPast').textContent=past();tracker();idle();
+  midnightDue=false;X.TODAY=X.today();const w=words();title(w);sawMid=true;store.set('xmasMidnight','1');dial();const d=$('dial');if(d)d.classList.remove('pre','play');if($('rPast'))$('rPast').textContent=past();tracker();idle();
   const go=function(){if(!sc){confetti(null);return}sc.words(w);sc.toTree();sc.flash(.9);sc.aurora(16);sc.fireworks(24);if(!reduce)sc.meteor(8)};
-  X.say('零点到了，圣诞快乐');
-  if(sc&&sc.state.covered){confetti(null);toast('零点到了，圣诞快乐','看烟花',function(){scrollTo({top:0,behavior:reduce?'auto':'smooth'});setTimeout(go,reduce?0:900)})}else{go();toast('零点到了，圣诞快乐')}
+  X.say('零点到了，Merry Christmas');
+  if(sc&&sc.state.covered){confetti(null);toast('零点到了，Merry Christmas','看烟花',function(){scrollTo({top:0,behavior:reduce?'auto':'smooth'});setTimeout(go,reduce?0:900)})}else{go();toast('零点到了，Merry Christmas')}
 }
 
 /* ---------- the same surprises from the keyboard ---------- */
@@ -362,7 +363,7 @@ function midnight(){
 let typed='';
 addEventListener('keydown',function(e){if(e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1||/^(input|textarea|select)$/i.test(e.target.tagName||''))return;typed=(typed+e.key.toLowerCase()).slice(-4);if(typed==='snow'&&sc){typed='';sc.blizzard()}});
 document.addEventListener('visibilitychange',function(){document.title=document.hidden?'灯给你留着 · '+NAME:BASE_TITLE;if(!document.hidden&&midnightDue)setTimeout(midnight,600)});
-console.log('%c圣诞快乐%c\n源码没有压缩，随便看。\n页面里藏了 '+TOTAL+' 个惊喜，另外一个只在 12 月 25 日零点出现。','font:900 32px "Noto Sans SC",sans-serif;color:#FFC45A;background:#0B0A0D;padding:10px 18px;border-radius:12px','font:14px/1.8 sans-serif');
+console.log('%cMerry Christmas%c\n源码没有压缩，随便看。\n页面里藏了 '+TOTAL+' 个惊喜，另外一个只在 12 月 25 日零点出现。','font:900 32px "Noto Sans SC",sans-serif;color:#FFC45A;background:#0B0A0D;padding:10px 18px;border-radius:12px','font:14px/1.8 sans-serif');
 
 /* ================= go ================= */
 const to=nameInHash();greet(to);tick();

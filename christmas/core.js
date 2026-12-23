@@ -15,6 +15,11 @@ X.say=function(t){const l=X.$('live');if(l)l.textContent=t};
 X.esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 X.store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
+/* a font for drawing on a canvas. The font stylesheet arrives on its own time, so wait for it first:
+   asking earlier resolves at once with nothing. Never resolves if the fonts can't be reached. */
+const sheet=X.$('webfonts'),sheetIn=new Promise(function(r){if(!sheet||sheet.media!=='print')r();else sheet.addEventListener('load',()=>r())});
+X.font=(spec,text)=>sheetIn.then(()=>document.fonts.load(spec,text));
+
 /* ---------- clock ----------
    ?day=2026-12-24 or ?day=2026-12-24T23:59:50 previews the page at that moment; the clock keeps running from there. */
 const day0=(function(){const m=/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d)(?::(\d\d))?)?$/.exec(Q.get('day')||'');

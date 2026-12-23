@@ -8,10 +8,10 @@
    click on "home" from this page reaches the home page instead of bouncing back. */
 try{sessionStorage.setItem('wentXmas','1')}catch(e){}
 </script>
-<title>圣诞快乐 · Naza Tang</title>
+<title>Merry Christmas · Naza Tang</title>
 <meta name="description" content="Naza Tang 的 2026 圣诞页：一棵由今年 365 天点亮的树，藏了 8 个惊喜。">
 <meta name="theme-color" content="#000000">
-<meta property="og:title" content="圣诞快乐 · Naza Tang">
+<meta property="og:title" content="Merry Christmas · Naza Tang">
 <meta property="og:description" content="一棵由 2026 年 365 天点亮的圣诞树。平安夜的某个时刻，这里会掉下 5 个奖励码。">
 <meta property="og:url" content="https://nazajtang.work/christmas/">
 <meta property="og:image" content="https://nazajtang.work/christmas/og.jpg">
@@ -21,7 +21,7 @@ try{sessionStorage.setItem('wentXmas','1')}catch(e){}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- loaded without blocking: if Google Fonts is slow or unreachable the page still paints at once with system fonts -->
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap">
+<link rel="stylesheet" id="webfonts" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 /* Christmas 2026. One set of lights runs behind the whole page (scene.js); the sections are glass laid over it.
@@ -193,14 +193,15 @@ footer small{font-size:13px;color:var(--faint)}
 .nogl body{background:radial-gradient(90vw 60vh at 50% 20%,#4a0d18,transparent 70%),radial-gradient(70vw 50vh at 20% 90%,#3a2408,transparent 70%),#08070A;background-attachment:fixed}
 .nogl .scene{height:auto}
 .nogl .sticky{position:relative;display:grid;place-items:center;cursor:default}
-.nogl #words{position:static;width:auto;height:auto;clip-path:none;margin:0;font-size:min(22vw,240px);font-weight:900;letter-spacing:-.04em}
+.nogl #words{position:static;width:auto;height:auto;clip-path:none;margin:0;font-size:min(22vw,240px);font-weight:900;letter-spacing:-.04em;line-height:1;text-align:center;white-space:normal}
+.nogl #words:lang(en){font-size:min(17vw,170px)}
 .nogl .cap,.nogl #morph{display:none}
 .nogl .hero-bar{padding:14px 28px}
 @media (max-width:640px){.glass{-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media (prefers-reduced-transparency:reduce){.glass{background:#1b1719;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
-<link rel="stylesheet" href="extras.css?v=2">
+<link rel="stylesheet" href="extras.css?v=3">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -216,7 +217,7 @@ footer small{font-size:13px;color:var(--faint)}
 <main>
   <section class="scene" id="scene" aria-label="一棵由光点组成的圣诞树">
     <div class="sticky">
-      <h1 class="sr" id="words">圣诞快乐</h1>
+      <h1 class="sr" id="words" lang="en">Merry Christmas</h1>
       <p class="cap cap1">这棵树里的光，<br>是 2026 年的 365 天。</p>
       <div class="cap cap2">一格，就是一天。
         <small>树根是一月，树顶是 12 月 31 日。有东西上线的日子是金色的，碰一下看看是哪天。</small>
@@ -302,10 +303,10 @@ footer small{font-size:13px;color:var(--faint)}
 </footer>
 <div id="toast" class="glass" hidden></div>
 <div class="sr" aria-live="polite" id="live"></div>
-<script src="core.js?v=2"></script>
-<script src="scene.js?v=2"></script>
-<script src="glass.js?v=2"></script>
-<script src="page.js?v=2"></script>
-<script src="depth.js?v=2"></script>
+<script src="core.js?v=3"></script>
+<script src="scene.js?v=3"></script>
+<script src="glass.js?v=3"></script>
+<script src="page.js?v=3"></script>
+<script src="depth.js?v=3"></script>
 </body>
 </html>
