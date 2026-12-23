@@ -2,551 +2,310 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
 /* Dec 23–26 the home page sends each new session here once. Mark this session as already sent, so the first
    click on "home" from this page reaches the home page instead of bouncing back. */
 try{sessionStorage.setItem('wentXmas','1')}catch(e){}
 </script>
 <title>圣诞快乐 · Naza Tang</title>
-<meta name="description" content="Naza Tang 的 2026 圣诞页：一棵由今年 365 天点亮的树。">
+<meta name="description" content="Naza Tang 的 2026 圣诞页：一棵由今年 365 天点亮的树，藏了 8 个惊喜。">
 <meta name="theme-color" content="#000000">
 <meta property="og:title" content="圣诞快乐 · Naza Tang">
 <meta property="og:description" content="一棵由 2026 年 365 天点亮的圣诞树。平安夜的某个时刻，这里会掉下 5 个奖励码。">
 <meta property="og:url" content="https://nazajtang.work/christmas/">
-<meta property="og:image" content="https://nazajtang.work/christmas/og.png">
+<meta property="og:image" content="https://nazajtang.work/christmas/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap">
+<!-- loaded without blocking: if Google Fonts is slow or unreachable the page still paints at once with system fonts -->
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
-/* Christmas 2026. One story top to bottom: what this year was made of.
-   1 scene  - a 3D tree of light points (one point per commit) that falls into a flat one-cell-per-day tree as you scroll
-   2 recap  - frosted-glass bento over a crimson night with falling snow
-   3 gift   - light section: tinted glass shapes (Material 3 Expressive) stacked into a tree over a big 2026
-   Glass is the one material shared by every section: nav, buttons, tiles, shapes. */
+/* Christmas 2026. One set of lights runs behind the whole page (scene.js); the sections are glass laid over it.
+   1 scene   the tree lights up, the camera flies through it, the lights land as 365 day tiles
+   2 recap   what went live this year, on frosted glass over the lights gone soft
+   3 gift    a light sheet slides over: the liquid-glass tree (glass.js) and the Christmas Eve drop
+   4 finale  the lights come back and spell a name you type; the list of hidden surprises
+   Behaviour lives in page.js, shared data and sound in core.js, styles for generated parts in extras.css. */
 :root{
-  --fg:#F5F5F7;--dim:rgba(245,245,247,.62);--faint:rgba(245,245,247,.38);
+  --fg:#F6F4F0;--dim:rgba(246,244,240,.66);--faint:rgba(246,244,240,.4);
   --gold:#FFC45A;--mint:#EEF5EF;--pine:#0B3D2C;--pine2:#2D5A47;
   --sys:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
-  --flex:"Roboto Flex","Inter","Noto Sans SC",sans-serif;
-  --pad:max(20px,4vw);
+  --flex:"Roboto Flex","Inter","PingFang SC","Noto Sans SC",sans-serif;
+  --pad:max(20px,4vw);--spring:cubic-bezier(.3,1.5,.5,1);
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:#000;color:var(--fg);font-family:var(--sys);-webkit-font-smoothing:antialiased}
+html{color-scheme:dark}
+body{overflow-x:clip}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .gift :focus-visible,.nav.on-light :focus-visible{outline-color:var(--pine)}
 ::selection{background:#A0142C;color:#fff}
 [hidden]{display:none!important}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.glass{background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 1px rgba(255,255,255,.06),inset 0 0 0 1px rgba(255,255,255,.12),0 16px 36px rgba(0,0,0,.35)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#sky{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;display:block;z-index:0}
+main,footer{position:relative;z-index:1}
+/* the shared material: a bright hairline that is strongest where the light comes from */
+.glass{position:relative;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.035) 55%,rgba(255,255,255,.06)),rgba(14,6,9,.28);-webkit-backdrop-filter:blur(24px) saturate(1.25);backdrop-filter:blur(24px) saturate(1.25);box-shadow:0 18px 44px rgba(0,0,0,.34),inset 0 0 22px rgba(255,255,255,.035)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;
+  background:radial-gradient(220px circle at var(--mx,-200px) var(--my,-200px),rgba(255,255,255,.75),transparent 70%),linear-gradient(150deg,rgba(255,255,255,.5),rgba(255,255,255,.09) 34%,rgba(255,255,255,.05) 62%,rgba(255,255,255,.3));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 
 /* nav */
-.nav{position:fixed;z-index:20;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:22px;padding:11px 20px;border-radius:999px;font-size:14px;white-space:nowrap;transition:background .3s,box-shadow .3s}
-.nav a{text-decoration:none;color:var(--dim);transition:color .3s}
+.nav{position:fixed;z-index:20;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:22px;padding:5px 6px 5px 20px;border-radius:999px;font-size:14px;white-space:nowrap;transition:background .3s}
+.nav a{text-decoration:none;color:var(--dim);transition:color .3s;padding:8px 0}
 .nav a:hover{color:var(--fg)}
 .nav .me{color:var(--fg);font-weight:700}
-.nav.on-light{background:rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(11,61,44,.12),0 10px 30px rgba(11,61,44,.12)}
+#snd{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:var(--fg);cursor:pointer;transition:background .3s,color .3s,transform .3s var(--spring)}
+#snd:hover{background:rgba(255,255,255,.2);transform:scale(1.06)}
+#snd.on{background:var(--gold);color:#231300}
+#snd i{display:flex;align-items:center;gap:2.5px;height:14px}
+#snd b{width:2.5px;height:14px;border-radius:2px;background:currentColor;transform:scaleY(.24);transition:transform .3s}
+#snd.on b{animation:eq 1s ease-in-out infinite alternate}
+#snd.on b:nth-child(2){animation-duration:.72s;animation-delay:-.4s}#snd.on b:nth-child(3){animation-duration:1.24s;animation-delay:-.7s}#snd.on b:nth-child(4){animation-duration:.86s;animation-delay:-.2s}
+@keyframes eq{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+.nav.on-light{background:rgba(255,255,255,.55);box-shadow:0 10px 30px rgba(11,61,44,.12),inset 0 0 0 1px rgba(11,61,44,.08)}
 .nav.on-light a{color:var(--pine2)}
 .nav.on-light .me,.nav.on-light a:hover{color:var(--pine)}
-@media (max-width:520px){.nav{gap:14px;padding:10px 15px;font-size:13px}}
+.nav.on-light #snd:not(.on){background:rgba(11,61,44,.1);color:var(--pine)}
+@media (max-width:520px){.nav{gap:15px;padding-left:16px;font-size:13px}}
 
 /* 1 · scene */
-.scene{position:relative;height:340vh}
-.sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-#tree{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
-#tree.drag{cursor:grabbing}
-.hero-bar{position:absolute;left:50%;bottom:max(28px,5vh);transform:translateX(-50%);display:flex;align-items:center;gap:28px;padding:12px 12px 12px 26px;border-radius:999px;white-space:nowrap;pointer-events:none;opacity:var(--o1,1)}
-.hero-bar h1{margin:0;font-size:clamp(20px,2.6vw,32px);font-weight:700;letter-spacing:-.03em;line-height:1.05}
-.hero-bar span{display:block;font-size:13px;color:var(--dim);margin-top:5px}
-.btn-w{pointer-events:auto;font:600 15px/1 var(--sys);color:#111;background:rgba(255,255,255,.92);border:0;border-radius:999px;padding:13px 20px;cursor:pointer;transition:background .2s,transform .3s cubic-bezier(.3,1.5,.5,1)}
+.scene{position:relative;height:480vh}
+.sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.sticky.drag{cursor:grabbing}
+.hero-bar{position:absolute;left:50%;bottom:max(26px,4.4vh);transform:translateX(-50%);display:flex;align-items:center;gap:26px;padding:9px 9px 9px 26px;border-radius:999px;white-space:nowrap;opacity:var(--o1,1)}
+.hero-bar small{display:block;font-size:12px;font-weight:500;color:var(--dim)}
+.hero-bar b{display:block;margin-top:3px;font-size:19px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+#sentTo{position:absolute;left:0;right:0;bottom:calc(max(26px,4.4vh) + 82px);text-align:center;font-size:15px;color:var(--dim);opacity:var(--o1,1);pointer-events:none}
+/* keyboard-only shortcuts to things a mouse finds by clicking the canvas */
+.kb{position:absolute;left:50%;top:84px;z-index:5;transform:translateX(-50%);font:600 15px/1 var(--sys);color:#111;background:#fff;border:0;border-radius:999px;padding:14px 20px;white-space:nowrap}
+.kb:not(:focus-visible){width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+.btn-w{font:600 15px/1 var(--sys);color:#111;background:rgba(255,255,255,.94);border:0;border-radius:999px;padding:16px 22px;cursor:pointer;transition:background .2s,transform .4s var(--spring)}
 .btn-w:hover{background:#fff;transform:scale(1.04)}
-.past .hero-bar{visibility:hidden}
-.cap{position:absolute;left:0;right:0;margin:0;padding:0 var(--pad);text-align:center;font-size:clamp(26px,4.2vw,52px);font-weight:700;letter-spacing:-.035em;line-height:1.15;text-wrap:balance;pointer-events:none}
-.cap small{display:block;margin-top:14px;font-size:clamp(15px,1.5vw,19px);font-weight:500;letter-spacing:0;color:var(--dim)}
-.cap1{top:15vh;opacity:var(--o2,0)}
-.cap2{top:11vh;opacity:var(--o3,0)}
-@media (max-width:520px){.hero-bar{gap:14px;padding:9px 9px 9px 18px}.btn-w{padding:11px 14px;font-size:14px}.cap1{top:13vh}.cap2{top:10vh}}
+.btn-w:active{transform:scale(.97)}
+.past .hero-bar,.past #sentTo{visibility:hidden}
+.cap{position:absolute;margin:0;font-size:clamp(28px,4.6vw,64px);font-weight:700;letter-spacing:-.035em;line-height:1.14;text-wrap:balance;pointer-events:none}
+.cap small{display:block;margin-top:18px;max-width:22em;font-size:clamp(15px,1.4vw,19px);font-weight:500;letter-spacing:0;line-height:1.6;color:var(--dim);text-wrap:pretty}
+.cap1{left:0;right:0;top:50%;padding:0 var(--pad);text-align:center;opacity:var(--o2,0);transform:translateY(-50%) scale(calc(.94 + .06*var(--o2,0)));text-shadow:0 2px 40px rgba(0,0,0,.7)}
+.cap2{left:max(var(--pad),calc(50vw - 590px));top:50%;width:min(42vw,560px);opacity:var(--o3,0);transform:translateY(calc(-50% + 24px*(1 - var(--o3,0))))}
+.legend{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:26px;font-size:14px;font-weight:500;letter-spacing:0;line-height:1.2;color:var(--dim)}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend i{width:12px;height:12px;border-radius:4px;background:var(--c)}
+.legend .fut{background:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.tip{position:absolute;left:0;top:0;z-index:3;pointer-events:none;background:rgba(24,24,26,.92);color:#fff;font-size:13px;font-weight:500;line-height:1;padding:9px 12px;border-radius:10px;white-space:nowrap;transform:translate(-50%,-135%);opacity:0;transition:opacity .15s;box-shadow:0 8px 24px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.12)}
+.tip.on{opacity:1}
+@media (max-aspect-ratio:4/5){.cap2{left:0;right:0;width:auto;top:max(84px,10.5vh);padding:0 var(--pad);text-align:center;transform:none}.cap2 small{margin:10px auto 0}.legend{justify-content:center;margin-top:14px;font-size:13px;gap:8px 16px}}
+@media (max-width:520px){.hero-bar{gap:18px;padding:8px 8px 8px 22px}.hero-bar b{font-size:17px}.btn-w{padding:14px 18px;font-size:14px}}
 
 /* 2 · recap */
-.recap{position:relative;background:#0B0A0D;overflow:hidden}
-.recap .sky{position:absolute;inset:0;width:100%;height:100%;display:block}
-.recap-in{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding-block:140px;padding-inline:var(--pad);display:flex;flex-direction:column;gap:44px}
-.head{display:flex;flex-direction:column;gap:14px;max-width:42em}
-.kick{font-size:15px;font-weight:600;color:var(--gold)}
-.head h2{margin:0;font-size:clamp(38px,5.8vw,76px);font-weight:700;letter-spacing:-.04em;line-height:1.04;text-wrap:balance}
-.head p{margin:0;font-size:clamp(17px,1.7vw,21px);line-height:1.6;color:var(--dim);font-weight:500}
-.bento{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);grid-auto-rows:minmax(210px,auto);gap:16px}
-.tile{border-radius:28px;padding:26px 28px;display:flex;flex-direction:column;gap:8px;min-width:0;position:relative;overflow:hidden;color:var(--fg);text-decoration:none}
-a.tile{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
-a.tile:hover{transform:translateY(-4px)}
-.tile small{font-size:14px;font-weight:600;color:var(--dim)}
-.tile .big{margin-top:auto;font-size:clamp(44px,5vw,68px);font-weight:700;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
-.tile .unit{font-size:.42em;margin-left:.12em;letter-spacing:0}
-.tile .lbl{font-size:16px;font-weight:500;line-height:1.45}
-.tile .strong{margin-top:auto;font-size:clamp(28px,3vw,40px);font-weight:700;letter-spacing:-.03em;line-height:1.05}
-.tile .go{font-size:15px;color:var(--dim)}
-.t-tree{grid-row:span 3;background:rgba(12,10,14,.55)}
-.t-red{background:linear-gradient(155deg,rgba(210,32,58,.42),rgba(120,14,32,.1))}
-.t-head{display:flex;align-items:center;gap:10px}
-.sample{margin-left:auto;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.25);color:var(--dim)}
-.tree-wrap{flex:1;min-height:440px;position:relative;margin:10px 0}
-.tree-wrap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.cells rect{transform-box:fill-box;transform-origin:center;cursor:pointer}
-.cells rect:hover{stroke:#fff;stroke-width:1.6;stroke-dasharray:none}
-.t-tree.play .cells rect{animation:pop .5s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i) * 3ms)}
-@keyframes pop{from{transform:scale(0);opacity:0}}
-.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--dim)}
-.legend i{width:11px;height:11px;border-radius:3px;background:var(--c)}
-.legend i.fut{background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
-.cells rect.link{cursor:pointer}
-.tip{position:absolute;left:0;top:0;pointer-events:none;background:rgba(28,28,32,.92);color:#fff;font-size:12px;line-height:1;padding:7px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-130%);opacity:0;transition:opacity .12s}
-.tip.on{opacity:1}
-@media (max-width:900px){.bento{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.t-tree{grid-column:span 2;grid-row:auto}}
-@media (max-width:520px){.recap-in{padding-block:110px}.bento{grid-auto-rows:minmax(170px,auto);gap:12px}.tile{padding:20px;border-radius:22px}.tile .big{font-size:40px}.tile .lbl{font-size:14px}.tree-wrap{min-height:380px}}
+.recap{max-width:1240px;margin:0 auto;padding-block:clamp(120px,20vh,200px) clamp(150px,24vh,230px);padding-inline:var(--pad);display:flex;flex-direction:column;gap:clamp(36px,5vw,60px)}
+.head h2{margin:0;font-size:clamp(40px,6.6vw,92px);font-weight:700;letter-spacing:-.045em;line-height:1.04;text-wrap:balance}
+.head p{margin:20px 0 0;max-width:30em;font-size:clamp(17px,1.6vw,21px);line-height:1.6;color:var(--dim);font-weight:500}
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.tile{border-radius:32px;padding:28px 30px;display:flex;flex-direction:column;min-width:0;overflow:hidden;color:var(--fg);text-decoration:none}
+/* 3D: cards lean toward the pointer (depth.js sets --rx/--ry); their contents slide a little further, as if floating nearer (--px/--py) */
+.bento{perspective:1300px}
+.tilt{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.tilt.lean{z-index:3;will-change:transform}
+.tilt h3,.tilt .on-pic p,.dial-n,.t-dial .left,#launchList{transform:translate(calc(var(--px,0)*9px),calc(var(--py,0)*7px))}
+.tilt .dial-n{transform:translate(calc(var(--px,0)*18px),calc(var(--py,0)*14px))}
+.tile h3{margin:0;font-size:clamp(24px,2.5vw,36px);font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.tile p{margin:8px 0 0;font-size:15px;line-height:1.5;color:var(--dim)}
+.pic{padding:0;justify-content:flex-end;isolation:isolate;-webkit-backdrop-filter:none;backdrop-filter:none}
+.pic img,.pic video,.pic canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1.2s cubic-bezier(.2,.7,.2,1),opacity .5s,filter .6s}
+.pic video{z-index:-1;opacity:0}
+.pic video.on{opacity:1}
+.pic:hover img{transform:scale(1.04)}
+.photo3d img{object-position:22% 50%}
+.photo3d.live img{opacity:0}
+.pic .on-pic{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:120px 30px 28px;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.pic .on-pic p{color:rgba(255,255,255,.78)}
+.go{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.94);color:#111;transition:transform .4s var(--spring)}
+a:hover>.on-pic .go{transform:translateX(4px)}
+.go svg{width:18px;height:18px}
+.t-qg{grid-column:span 8;min-height:clamp(380px,44vw,560px)}
+.t-dial{grid-column:span 4;align-items:center;justify-content:space-between;gap:18px;text-align:center}
+.dial{position:relative;width:min(100%,330px);aspect-ratio:1;margin:auto}
+#dial{position:absolute;inset:0}
+.dial-n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dial-n b{font-size:clamp(64px,6.6vw,92px);font-weight:700;letter-spacing:-.055em;line-height:.95;font-variant-numeric:tabular-nums}
+.dial-n span{margin-top:6px;font-size:15px;color:var(--dim)}
+.t-dial .left{font-size:15px;color:var(--dim)}
+.t-dial .left b{display:block;margin-top:5px;font-size:20px;font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.t-list{grid-column:span 7}
+#launchList{list-style:none;margin:14px 0 -10px;padding:0}
+.t-org{grid-column:span 5;min-height:340px}
+.t-org img{filter:grayscale(1) brightness(.62) contrast(1.1)}
+.t-org::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(200deg,rgba(170,18,44,.7),rgba(60,4,14,.55));mix-blend-mode:color;transition:opacity .6s}
+.t-org:hover img{filter:none}
+.t-org:hover::after{opacity:0}
+@media (max-width:960px){.t-qg,.t-list,.t-org,.t-dial{grid-column:1/-1}.t-qg{min-height:420px}}
+@media (max-width:520px){.bento{gap:12px}.tile{border-radius:26px;padding:22px}.pic{padding:0}.pic .on-pic{padding:110px 22px 22px}.t-org{min-height:300px}}
 
-/* 3 · gift */
-.gift{background:var(--mint);color:var(--pine)}
-.gift-in{max-width:1180px;margin:0 auto;padding-block:120px;padding-inline:var(--pad);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:center;min-height:100vh}
-.gift-copy{position:relative;z-index:1;container-type:inline-size;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:22px}
-.chip{font:600 14px/1 var(--flex);padding:9px 14px;border-radius:999px;border:1.5px solid var(--pine)}
+/* 3 · gift: a light sheet over the night */
+.gift{position:relative;background:var(--mint);color:var(--pine);border-radius:clamp(32px,5vw,64px);color-scheme:light}
+.gift-in{max-width:1240px;margin:0 auto;padding-block:clamp(110px,14vh,150px) clamp(80px,12vh,130px);padding-inline:var(--pad);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:center;min-height:100vh}
+.gift-copy{position:relative;z-index:1;container-type:inline-size;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:24px}
 .gift h2{margin:0;font-family:var(--flex);font-weight:800;font-size:min(16cqi,112px);line-height:.9;letter-spacing:-.02em;font-variation-settings:"wdth" 112,"wght" 820,"opsz" 144;transition:font-variation-settings .6s cubic-bezier(.3,1.6,.4,1)}
-.gift-copy:hover h2{font-variation-settings:"wdth" 125,"wght" 1000,"opsz" 144}
-.gift p{margin:0;font-size:18px;line-height:1.65;color:var(--pine2);max-width:24em}
-.fab{font:700 17px/1 var(--flex);color:var(--mint);background:var(--pine);border:0;padding:18px 28px;border-radius:18px;cursor:pointer;transition:border-radius .5s cubic-bezier(.3,1.6,.4,1),transform .5s cubic-bezier(.3,1.6,.4,1)}
-.fab:hover{border-radius:999px;transform:scale(1.05)}
-.gift-card{display:flex;flex-direction:column;gap:6px;padding:20px 24px;border-radius:22px;background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(11,61,44,.1),0 18px 40px rgba(11,61,44,.14);animation:rise .6s cubic-bezier(.3,1.5,.5,1) both}
-.gift-card small{font-size:13px;font-weight:600;color:var(--pine2)}
-.gift-card b{font-size:22px;letter-spacing:-.02em}
-.gift-card span{font-size:15px;color:var(--pine2)}
-.gift-card{align-self:stretch;max-width:520px}
-.gift-card .note{font-size:14px;line-height:1.6;color:var(--pine2)}
-.qian{display:flex;flex-direction:column;gap:10px;margin-top:6px;padding-top:14px;border-top:1px solid rgba(11,61,44,.12)}
-.q-head{display:flex;align-items:center;gap:10px;font:600 13px/1 var(--sys);color:var(--pine2)}
-.q-lv{padding:6px 10px;border-radius:999px;background:var(--pine);color:var(--mint);font-weight:700;letter-spacing:.04em}
-.qian p{margin:0;max-width:none;font:700 clamp(22px,2.4vw,28px)/1.4 var(--sys);letter-spacing:-.02em;color:var(--pine)}
-.qian small{font-size:12px;color:var(--pine2);opacity:.8}
-.gift-card.prize{gap:10px;color:#FFF4E0;background:linear-gradient(155deg,#2A0B12,#5A0B18 55%,#7A1220);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,196,90,.25),0 22px 50px rgba(90,11,24,.35)}
-.gift-card.prize small{color:#FFC45A}
-.gift-card.prize b{color:#FFF4E0}
-.gift-card.prize span{color:rgba(255,244,224,.75);line-height:1.6}
-.prize .code{font:700 clamp(24px,3.2vw,36px)/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.08em;color:#FFC45A;text-align:center;padding:16px 12px;border-radius:14px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,196,90,.35);user-select:all;-webkit-user-select:all;word-break:break-all}
-.prize .copy{align-self:flex-start;font:600 14px/1 var(--sys);padding:11px 16px;border:0;border-radius:999px;background:rgba(255,244,224,.92);color:#2A0B12;cursor:pointer}
-.prize .copy:hover{background:#fff}
-.prize :focus-visible{outline-color:#FFC45A}
+@media (hover:hover){.gift-copy h2:hover{font-variation-settings:"wdth" 125,"wght" 1000,"opsz" 144}}
+.gift-copy>p{margin:0;font-size:18px;line-height:1.7;color:var(--pine2);max-width:25em;text-wrap:pretty}
+.fab{font:700 18px/1 var(--flex);color:var(--mint);background:var(--pine);border:0;padding:21px 34px;border-radius:20px;cursor:pointer;transition:border-radius .5s cubic-bezier(.3,1.6,.4,1),transform .5s cubic-bezier(.3,1.6,.4,1),background .3s}
+.fab:hover{border-radius:999px;transform:scale(1.05);background:#0F5139}
+.fab:active{transform:scale(.97)}
 .fab:disabled{opacity:.6;cursor:progress}
-@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.96)}}
-.shapes{position:relative;width:100%;max-width:560px;aspect-ratio:4/5;justify-self:center}
-.shapes canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:pan-y}
-@media (max-width:820px){.gift-in{grid-template-columns:minmax(0,1fr);min-height:0;padding-block:110px 80px}.shapes{max-width:440px}}
+.shapes{position:relative;width:100%;max-width:600px;aspect-ratio:4/5;justify-self:center}
+.shapes canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:pan-y;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.shapes.plain::after{content:"2026";position:absolute;inset:0;display:grid;place-items:center;font:900 clamp(90px,14vw,190px)/1 var(--flex);color:#8CC9A8}
+.shapes.plain canvas{display:none}
+@media (max-width:820px){.gift-in{grid-template-columns:minmax(0,1fr);min-height:0}.shapes{max-width:460px;order:-1}}
 
-/* footer */
-footer{background:#000;padding-block:90px 60px;padding-inline:var(--pad);display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
-footer .bye{font-size:clamp(28px,3.6vw,44px);font-weight:700;letter-spacing:-.035em}
-footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;font-size:15px}
-footer nav a{text-decoration:none;color:var(--dim)}
+/* 4 · finale */
+.finale{position:relative;touch-action:pan-y}
+.send{min-height:100vh;min-height:100svh;padding:clamp(100px,14vh,150px) var(--pad) max(36px,6vh);display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;pointer-events:none}
+.send>*{pointer-events:auto}
+.send h2{margin:0;font-size:clamp(34px,5vw,72px);font-weight:700;letter-spacing:-.04em;line-height:1.08;text-wrap:balance}
+.send-b{display:flex;flex-direction:column;align-items:center;gap:16px;width:min(100%,520px)}
+#cardForm{display:flex;gap:8px;width:100%;padding:8px;border-radius:999px}
+#cardName{flex:1;min-width:0;font:500 17px/1.2 var(--sys);color:var(--fg);background:none;border:0;padding:0 8px 0 20px;outline:0}
+#cardName::placeholder{color:var(--faint)}
+#cardForm:focus-within{box-shadow:0 0 0 2px var(--gold),0 18px 44px rgba(0,0,0,.34)}
+.send-b>p{margin:0;font-size:14px;color:var(--dim)}
+.eggs{padding:0 var(--pad) 80px;background:linear-gradient(transparent,rgba(0,0,0,.82) 260px)}
+.eggs-in{max-width:1040px;margin:0 auto;border-radius:36px;padding:clamp(28px,4vw,48px)}
+.eggs-h{display:flex;align-items:baseline;justify-content:space-between;gap:20px}
+.eggs h2{margin:0;font-size:clamp(24px,3vw,40px);font-weight:700;letter-spacing:-.03em;line-height:1.15}
+#tokCount{flex:none;font-size:clamp(24px,3vw,40px);font-weight:700;letter-spacing:-.03em;color:var(--gold);font-variant-numeric:tabular-nums}
+#tokens{list-style:none;margin:30px 0 0;padding:0}
+#hint{margin:22px 0 0;min-height:1.6em;font-size:16px;line-height:1.6;color:var(--dim)}
+footer{background:rgba(0,0,0,.82);padding:0 var(--pad) 50px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 26px;font-size:15px}
+footer nav a{text-decoration:none;color:var(--dim);padding:6px 0}
 footer nav a:hover{color:var(--fg)}
 footer small{font-size:13px;color:var(--faint)}
 
-.t-tree.pre .cells rect{opacity:0}
-@media (max-width:640px){.glass{-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5)}}
-@media (prefers-reduced-motion:reduce){.t-tree.play .cells rect,.gift-card{animation:none}.gift h2,.fab,a.tile,.btn-w{transition:none}}
+/* no WebGL: a still, warm night instead of the live scene */
+.nogl #sky{display:none}
+.nogl body{background:radial-gradient(90vw 60vh at 50% 20%,#4a0d18,transparent 70%),radial-gradient(70vw 50vh at 20% 90%,#3a2408,transparent 70%),#08070A;background-attachment:fixed}
+.nogl .scene{height:auto}
+.nogl .sticky{position:relative;display:grid;place-items:center;cursor:default}
+.nogl #words{position:static;width:auto;height:auto;clip-path:none;margin:0;font-size:min(22vw,240px);font-weight:900;letter-spacing:-.04em}
+.nogl .cap,.nogl #morph{display:none}
+.nogl .hero-bar{padding:14px 28px}
+@media (max-width:640px){.glass{-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media (prefers-reduced-transparency:reduce){.glass{background:#1b1719;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
+<link rel="stylesheet" href="extras.css?v=2">
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
 <nav class="nav glass" id="nav" aria-label="主导航">
   <a class="me" href="/">Naza Tang</a>
   <a href="/projects/">项目</a>
   <a href="/qinggong/">清宫诡事录</a>
   <a href="#gift">礼物</a>
+  <button type="button" id="snd" aria-pressed="false" aria-label="播放音乐"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i></button>
 </nav>
 
 <main>
-  <section class="scene" id="scene" aria-label="开场：光点圣诞树">
+  <section class="scene" id="scene" aria-label="一棵由光点组成的圣诞树">
     <div class="sticky">
-      <canvas id="tree" role="img" aria-label="黑色背景上，一棵由两千个暖白、金、红色光点组成的 3D 圣诞树在慢慢旋转；往下滚动时光点落下，排成一棵一格一天的树"></canvas>
+      <h1 class="sr" id="words">圣诞快乐</h1>
       <p class="cap cap1">这棵树里的光，<br>是 2026 年的 365 天。</p>
-      <p class="cap cap2">排开来看，一格是一天。<small>一月是树根，十二月是树顶。金色的，是有东西上线的日子。</small></p>
+      <div class="cap cap2">一格，就是一天。
+        <small>树根是一月，树顶是 12 月 31 日。有东西上线的日子是金色的，碰一下看看是哪天。</small>
+        <div class="legend"><span><i style="--c:linear-gradient(135deg,#0d6b41,#34b876)"></i>过去的日子</span><span><i style="--c:#FFC03D"></i>有东西上线</span><span><i style="--c:#E5303F"></i>圣诞节</span><span><i class="fut"></i>还没到</span></div>
+      </div>
+      <button type="button" class="kb" id="kbStar">让星星落下流星雨</button>
+      <button type="button" class="kb" id="kbDay">点亮 12 月 25 日那一格</button>
+      <div class="tip" id="dayTip" aria-hidden="true"></div>
+      <span id="sentTo" hidden></span>
       <div class="hero-bar glass">
-        <div><h1>Happy Holidays.</h1><span>圣诞快乐 · 往下滚动</span></div>
-        <button class="btn-w" type="button" id="morph">拼成 2026</button>
+        <div><small id="cdLabel">距离圣诞</small><b id="cd">&nbsp;</b></div>
+        <button class="btn-w" type="button" id="morph">变成雪花</button>
       </div>
     </div>
   </section>
 
   <section class="recap" id="recap">
-    <canvas class="sky" aria-hidden="true"></canvas>
-    <div class="recap-in">
-      <header class="head">
-        <span class="kick">2026 年终回顾</span>
-        <h2>一年，一格一天。</h2>
-        <p>树干是一月，树顶是除夕。金色的格子是有东西上线的日子，碰一下能看到是什么。今天以后的格子还空着，它每天长一格，到 12.31 长满。</p>
-      </header>
-      <div class="bento">
-        <div class="tile glass t-tree" id="treeTile">
-          <div class="t-head"><small>2026 · 一格一天</small></div>
-          <div class="tree-wrap"><svg viewBox="-4 -34 332 408" role="img" aria-label="用 2026 年的 365 天拼成的一棵圣诞树：过去的日子是绿色，有东西上线的日子是金色，今天以后的格子是空的"></svg></div>
-          <ul class="sr" id="mileList" aria-label="今年有东西上线的日子"></ul>
-          <div class="legend"><i style="--c:#006D32"></i><i style="--c:#26A641"></i> 过去的日子 · <i style="--c:#F2B705"></i> 有东西上线 ·<i class="fut"></i> 还没到</div>
-          <div class="tip" aria-hidden="true"></div>
-        </div>
-        <div class="tile glass"><small>今年已经过去</small><div class="big"><span id="rPast">0</span><span class="unit">天</span></div><div class="lbl" id="rLeft">—</div></div>
-        <div class="tile glass"><small>有东西上线的日子</small><div class="big"><span id="rLaunch">0</span><span class="unit">天</span></div><div class="lbl">就是树上金色的格子</div></div>
-        <div class="tile glass"><small>最近一次上线</small><div class="strong" id="rLast">—</div><div class="lbl" id="rLastDay"></div></div>
-        <div class="tile glass"><small>12.25</small><div class="big">359</div><div class="lbl">圣诞是今年的第 359 天</div></div>
-        <a class="tile glass t-red" href="/qinggong/"><small>年度作品</small><div class="strong">清宫诡事录</div><div class="lbl">龙袍前夜 · Demo v0.1，11.26 上线</div><span class="go">去玩 →</span></a>
-        <a class="tile glass" href="/projects/"><small>这一年</small><div class="strong">做的小东西</div><div class="lbl">液态金属首页、有机合成模拟器……</div><span class="go">都在项目页 →</span></a>
+    <header class="head">
+      <h2 id="recapTitle">这一年上线的东西</h2>
+      <p id="recapSub"></p>
+    </header>
+    <div class="bento">
+      <a class="tile glass pic t-qg tilt photo3d" data-tilt="5" href="/qinggong/">
+        <img src="/qinggong/keyart.jpg" alt="清宫诡事录主视觉：雪夜里，一个提灯的人站在宫殿前" loading="lazy" width="1920" height="1080">
+        <video id="qgVid" src="/qinggong/promo.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
+        <div class="on-pic"><div><h3>清宫诡事录</h3><p>第一章《龙袍前夜》Demo，11 月 26 日上线</p></div><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+      <div class="tile glass t-dial tilt" data-tilt="8">
+        <div class="dial"><div id="dial" aria-hidden="true"></div><div class="dial-n"><b id="rPast">0</b><span>天已经过去</span></div></div>
+        <div class="left">离 2027 还有<b id="rLeft">&nbsp;</b></div>
       </div>
+      <div class="tile glass t-list tilt" data-tilt="4"><h3>按上线的顺序</h3><ul id="launchList"></ul></div>
+      <a class="tile glass pic t-org tilt" data-tilt="8" href="/projects/">
+        <img src="/studio/organic-sim.webp" alt="有机合成机理模拟器的界面" loading="lazy" width="1440" height="900">
+        <div class="on-pic"><div><h3>有机合成模拟器</h3><p>看清谁进攻、进攻哪个碳、环怎样闭合</p></div><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
     </div>
   </section>
 
   <section class="gift" id="gift">
     <div class="gift-in">
       <div class="gift-copy">
-        <span class="chip">Holiday 2026</span>
-        <h2>Merry<br>Christmas</h2>
-        <p>平安夜晚上的某个时刻，连我都不知道是几点，这里会掉下 5 个奖励码，先按到的人拿走，截图找我兑换。没抢到也不空手：每人一支 2027 新年签。</p>
+        <h2 lang="en">Merry<br>Christmas</h2>
+        <p>平安夜晚上的某个时刻，连我都不知道是几点，这里会掉下 5 个奖励码。先按到的人拿走，截图找我兑换。没抢到也不空手：每人一支 2027 新年签。</p>
         <button class="fab" type="button" id="fab">拆礼物</button>
         <div class="gift-card" id="giftCard" hidden></div>
       </div>
-      <div class="shapes"><canvas role="img" aria-label="薄荷绿背景上有浅绿色的大字 2026，前面十块带颜色的磨砂玻璃形状叠成一棵树，顶上是一颗琥珀色五角形"></canvas></div>
+      <div class="shapes"><canvas id="glassTree" tabindex="0" role="button" aria-label="玻璃叠成的一棵树，顶上是一颗琥珀色的星，下面写着 2026。按住回车键，它会融成一滴"></canvas></div>
+    </div>
+  </section>
+
+  <section class="finale" id="finale">
+    <div class="send">
+      <h2>把这些光，送给一个人。</h2>
+      <div class="send-b">
+        <form class="glass" id="cardForm" autocomplete="off">
+          <label class="sr" for="cardName">TA 的名字</label>
+          <input id="cardName" name="card" type="text" maxlength="12" placeholder="写下 TA 的名字" enterkeyhint="done" autocomplete="off" spellcheck="false">
+          <button class="btn-w" type="submit" id="cardGo">点亮</button>
+        </form>
+        <div id="cardResult" hidden></div>
+        <p>TA 打开你发的链接，会先看到自己的名字亮起来。</p>
+      </div>
+    </div>
+    <div class="eggs">
+      <div class="eggs-in glass">
+        <div class="eggs-h"><h2>这一页藏了 8 个惊喜</h2><span id="tokCount">0/8</span></div>
+        <ul id="tokens"></ul>
+        <p id="hint"></p>
+      </div>
     </div>
   </section>
 </main>
 
 <footer>
-  <div class="bye">圣诞快乐，明年见。</div>
   <nav aria-label="页脚">
     <a href="/">首页</a>
     <a href="/projects/">项目</a>
     <a href="/qinggong/">清宫诡事录</a>
+    <a href="/studio/">Studio</a>
   </nav>
-  <small>© 2026 Naza Tang · Merry Christmas</small>
+  <small>© 2026 Naza Tang</small>
 </footer>
+<div id="toast" class="glass" hidden></div>
 <div class="sr" aria-live="polite" id="live"></div>
-
-<script>
-(function(){
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const dpr=()=>Math.min(window.devicePixelRatio||1,2);
-const SYS='-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","PingFang SC","Noto Sans SC",sans-serif';
-const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const smooth=(a,b,v)=>{const x=clamp((v-a)/(b-a),0,1);return x*x*(3-2*x)};
-function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function watch(el,cb,margin){if(!('IntersectionObserver' in window)){cb(true);return}new IntersectionObserver(function(es){es.forEach(function(e){cb(e.isIntersecting)})},{rootMargin:margin||'80px'}).observe(el)}
-/* canvas backing store: device pixels, but never more than ~4 MP so huge screens stay smooth */
-function sizeTo(el,cv,maxD){const b=el.getBoundingClientRect(),d=Math.min(dpr(),maxD||2,Math.sqrt(4e6/Math.max(1,b.width*b.height)));cv.width=Math.max(1,Math.round(b.width*d));cv.height=Math.max(1,Math.round(b.height*d));return[b.width,b.height,d]}
-
-/* ---------- 2026, one cell per day ----------
-   Days gone by are lit (two greens alternating by month), days still to come are dim, and the days something
-   of mine went live are gold. MILESTONES holds real dates only; add new launches here. */
-const YEAR=2026;
-const MILESTONES=[
-  {date:'2026-02-16',label:'马年新春祝福页上线',url:null},
-  {date:'2026-03-07',label:'Nazario 量化骨架上线',url:'/Nazario/'},
-  {date:'2026-10-24',label:'学术军备竞赛看板上线',url:'/league-view/'},
-  {date:'2026-10-31',label:'个人域名启用',url:'/'},
-  {date:'2026-11-01',label:'主站与有机模拟器上线',url:'/projects/'},
-  {date:'2026-11-26',label:'清宫诡事录 Demo 发布',url:'/qinggong/'},
-  {date:'2026-12-23',label:'圣诞页上线',url:null}
-];
-/* ?day=2026-12-24 previews the page as on that date (for review); otherwise the visitor's own clock */
-const DAY_OVERRIDE=(function(){const q=new URLSearchParams(location.search).get('day');return q&&/^\d{4}-\d{2}-\d{2}$/.test(q)?new Date(+q.slice(0,4),+q.slice(5,7)-1,+q.slice(8,10),12):null})();
-const now=()=>DAY_OVERRIDE?new Date(DAY_OVERRIDE):new Date();
-const TODAY=(function(){const n=now();return clamp(Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(YEAR,0,1))/864e5),-1,364)})();
-const doy=s=>Math.round((new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))-new Date(YEAR,0,1))/864e5);
-const MILE={};MILESTONES.forEach(function(m){MILE[doy(m.date)]=m});
-const dayName=d=>{const t=new Date(YEAR,0,1+d);return(t.getMonth()+1)+' 月 '+t.getDate()+' 日'};
-/* the tree: four tiers of odd-width rows plus a 3-wide trunk = 365 cells. Filled bottom-up, so Jan 1 is the trunk and Dec 31 the tip;
-   Dec 25 lands in the middle of the third row from the top. */
-const ROWS=[1,3,5,7,9,5,7,9,11,13,15,9,11,13,15,17,19,21,13,15,17,19,21,23,25,27,3,3,3,3,3];
-const CELLS=(function(){const out=[];let d=0;for(let r=ROWS.length-1;r>=0;r--){const w=ROWS[r];for(let k=0;k<w;k++)out.push({col:(27-w)/2+k,row:r,d:d++,trunk:r>=26})}return out})();
-function kind(c){if(c.d>TODAY)return'future';if(MILE[c.d])return'mile';if(c.d===TODAY)return'today';return(c.trunk?'b':'g')+(new Date(YEAR,0,1+c.d).getMonth()%2+1)}
-
-/* ---------- nav turns light over the gift section ---------- */
-(function(){const nav=document.getElementById('nav'),gift=document.getElementById('gift');
-  if('IntersectionObserver' in window)new IntersectionObserver(function(es){es.forEach(function(e){nav.classList.toggle('on-light',e.isIntersecting)})},{rootMargin:'0px 0px -92% 0px'}).observe(gift);})();
-
-/* ---------- 1 · scene: 3D light tree that falls into the commit tree as you scroll ---------- */
-(function(){
-  const sec=document.getElementById('scene'),st=sec.querySelector('.sticky'),cv=document.getElementById('tree'),ctx=cv.getContext('2d');
-  let W=0,H=0,D=1,vis=false,raf=0,t=0,yaw=.4,vy=.005,drag=null,m=0,mt=0,hold=0,S=1,p=0,GP=10;
-  const small=matchMedia('(max-width:640px)').matches,N=small?1300:2100,rnd=mulberry(1225);
-  const COL={w:[255,244,224],g:[255,196,90],r:[255,70,70],e:[90,220,140]};
-  const GRID={future:[[255,255,255],.08],g1:[[38,150,70],.8],g2:[[70,205,100],.9],b1:[[140,95,60],.85],b2:[[185,130,82],.95],
-    mile:[[255,200,60],1],today:[[255,255,255],1],gold:[[255,200,60],1]};
-  const P=[],SV=[];
-  for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?.042:.1;SV.push([Math.cos(a)*rr,Math.sin(a)*rr])}
-  for(let i=0;i<N;i++){
-    let x,y,z,c,s,sv=null;
-    if(i<90){const e=i%10,f=rnd(),A=SV[e],B=SV[(e+1)%10];sv=[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f];x=sv[0];y=sv[1]-.6;z=(rnd()-.5)*.02;c=COL.g;s=1.3+rnd()*.8}
-    else if(i<N*.1){const a=rnd()*Math.PI*2,rr=.46+rnd()*.2;x=Math.cos(a)*rr;z=Math.sin(a)*rr;y=.5;c=COL.w;s=.5+rnd()*.6}
-    else{const sp=rnd()<.42,h=Math.sqrt(rnd()),rad=.42*h,a=sp?h*6.5*Math.PI*2+(i%2)*Math.PI+(rnd()-.5)*.25:rnd()*Math.PI*2,rr=rad*(sp?.98:(.72+rnd()*.28)),q=rnd();
-      x=Math.cos(a)*rr;z=Math.sin(a)*rr;y=-.5+h;c=sp?(q<.7?COL.g:COL.w):(q<.08?COL.r:q<.14?COL.e:COL.w);s=sp?.9+rnd()*.9:.5+rnd()*1.1}
-    P.push({x:x,y:y,z:z,c:c,s:s,sv:sv,ph:rnd()*6.28,d:rnd(),tx:x,ty:y,tw:c!==COL.w,cell:sv?-1:(i-90)%365,jx:(rnd()-.5)*.36,jy:(rnd()-.5)*.36,gx:0,gy:0,gc:COL.w,ga:1});
-  }
-  function textTargets(){
-    const c=document.createElement('canvas'),w=600,h=220;c.width=w;c.height=h;
-    const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.font='800 200px '+SYS;x.textAlign='center';x.textBaseline='middle';x.fillText('2026',w/2,h/2+8);
-    const d=x.getImageData(0,0,w,h).data,pts=[];
-    for(let yy=0;yy<h;yy+=3)for(let xx=0;xx<w;xx+=3)if(d[(yy*w+xx)*4+3]>128)pts.push([(xx-w/2)/w*1.25,(yy-h/2)/w*1.25]);
-    if(!pts.length)return;const r2=mulberry(9);
-    for(const q of P){const o=pts[Math.floor(r2()*pts.length)];q.tx=o[0]+(r2()-.5)*.004;q.ty=o[1]+(r2()-.5)*.004}
-  }
-  function gridTargets(){
-    GP=Math.min(H*.57/33,W*.86/27);const top=H*.33,cx=W/2;
-    for(const q of P){
-      if(q.cell<0){q.gx=cx+q.sv[0]*GP*13;q.gy=top-1.9*GP+q.sv[1]*GP*13;q.gc=GRID.gold[0];q.ga=1;continue}
-      const c=CELLS[q.cell],k=GRID[kind(c)];q.gx=cx+(c.col-13)*GP+q.jx*GP;q.gy=top+c.row*GP+q.jy*GP;q.gc=k[0];q.ga=k[1];
-    }
-  }
-  function draw(){
-    if(!W)return;ctx.setTransform(D,0,0,D,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-    const cx=W/2,cy=H*.5,cyw=Math.cos(yaw),syw=Math.sin(yaw),cp=Math.cos(.22),sp=Math.sin(.22),f=2.6,k=S/420,G=smooth(.18,.72,p),gs=GP*.3;
-    if(G<1){const g=ctx.createRadialGradient(cx,cy+S*.5,0,cx,cy+S*.5,S*.7);g.addColorStop(0,'rgba(255,190,110,'+(.16*(1-G)).toFixed(3)+')');g.addColorStop(1,'rgba(255,190,110,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
-    ctx.globalCompositeOperation='lighter';
-    for(const q of P){
-      const xr=q.x*cyw-q.z*syw,zr=q.x*syw+q.z*cyw,yr=q.y*cp-zr*sp,zz=q.y*sp+zr*cp,sc=f/(f+zz);
-      let X=cx+xr*sc*S,Y=cy+yr*sc*S,sz=q.s*sc*k*2.2,al=clamp(.55-zz*.9,.12,1),r=q.c[0],g=q.c[1],b=q.c[2];
-      if(m>.001){let e=clamp(m*1.5-q.d*.5,0,1);e=e*e*(3-2*e);X+=(cx+q.tx*S-X)*e;Y+=(cy+q.ty*S-Y)*e;sz=sz*(1-e)+q.s*k*2*e;al=al*(1-e)+.9*e}
-      if(q.tw)al*=.6+.4*Math.sin(t*.07+q.ph);
-      if(G>0){let e=clamp(G*1.4-q.d*.4,0,1);e=e*e*(3-2*e);X+=(q.gx-X)*e;Y+=(q.gy-Y)*e;sz+=(gs*(q.cell<0?1.2:1)-sz)*e;al+=(q.ga-al)*e;r+=(q.gc[0]-r)*e;g+=(q.gc[1]-g)*e;b+=(q.gc[2]-b)*e}
-      ctx.fillStyle='rgba('+(r|0)+','+(g|0)+','+(b|0)+','+al.toFixed(3)+')';
-      if(sz<2)ctx.fillRect(X-sz/2,Y-sz/2,sz,sz);else{ctx.beginPath();ctx.arc(X,Y,sz/2,0,6.283);ctx.fill()}
-    }
-    ctx.globalCompositeOperation='source-over';
-  }
-  function step(){t++;const G=smooth(.18,.72,p);if(!drag){vy+=(.005-vy)*.02;yaw+=vy*(1-G)}if(hold>0){hold--;if(!hold)mt=0}if(p>.02)mt=0;m+=(mt-m)*.05}
-  /* once the grid has formed (p >= .72) the picture is still: only redraw when scrolling changes it */
-  let drawnP=-1;
-  function frame(){step();if(!(p>=.72&&p===drawnP&&!drag)){draw();drawnP=p}raf=vis&&!reduce?requestAnimationFrame(frame):0}
-  function readScroll(){
-    const r=sec.getBoundingClientRect(),span=sec.offsetHeight-innerHeight;p=span>0?clamp(-r.top/span,0,1):0;
-    st.style.setProperty('--o1',(1-clamp(p/.1,0,1)).toFixed(3));
-    st.style.setProperty('--o2',(clamp((p-.14)/.08,0,1)*clamp((.5-p)/.08,0,1)).toFixed(3));
-    st.style.setProperty('--o3',clamp((p-.66)/.08,0,1).toFixed(3));
-    st.classList.toggle('past',p>.1);
-    if(reduce)draw();
-  }
-  function resize(){const r=sizeTo(st,cv);W=r[0];H=r[1];D=r[2];S=Math.min(H*.62,W*.72);gridTargets();readScroll();draw()}
-  function morph(){if(p>.02)return;if(reduce){m=m>.5?0:1;draw()}else{mt=1;hold=170}document.getElementById('live').textContent='光点拼成了 2026'}
-  cv.addEventListener('pointerdown',function(e){drag={x:e.clientX,moved:0};cv.classList.add('drag');try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-  cv.addEventListener('pointermove',function(e){if(!drag)return;const dx=e.clientX-drag.x;drag.x=e.clientX;drag.moved+=Math.abs(dx);yaw+=dx*.008;vy=dx*.004;if(reduce)draw()});
-  cv.addEventListener('pointerup',function(){if(!drag)return;const click=drag.moved<6;drag=null;cv.classList.remove('drag');if(click)morph()});
-  cv.addEventListener('pointercancel',function(){drag=null;cv.classList.remove('drag')});
-  document.getElementById('morph').addEventListener('click',morph);
-  addEventListener('scroll',readScroll,{passive:true});
-  textTargets();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(textTargets);
-  resize();
-  if('ResizeObserver' in window)new ResizeObserver(resize).observe(st);else addEventListener('resize',resize);
-  watch(sec,function(v){vis=v;if(v&&!raf&&!reduce)raf=requestAnimationFrame(frame)},'0px');
-})();
-
-/* ---------- 2 · recap: commit tree, numbers, and the snowy night behind the glass ---------- */
-(function(){
-  const sec=document.getElementById('recap'),tile=document.getElementById('treeTile'),svg=tile.querySelector('svg'),tip=tile.querySelector('.tip');
-  const FILL={future:'rgba(255,255,255,0)',g1:'#006D32',g2:'#26A641',b1:'#6B4329',b2:'#8F5D38',mile:'#F2B705',today:'#FFFFFF'};
-  let html='<g class="cells">';
-  for(const c of CELLS){const k=kind(c);html+='<rect x="'+c.col*12+'" y="'+c.row*12+'" width="10" height="10" rx="2.6" fill="'+FILL[k]+'"'+(k==='future'?' stroke="rgba(255,255,255,.3)" stroke-dasharray="2 2"':'')+(k==='mile'&&MILE[c.d].url?' class="link"':'')+' data-d="'+c.d+'" style="--i:'+c.d+'"/>'}
-  html+='</g>';
-  const xm=CELLS[358];html+='<rect x="'+(xm.col*12-2.5)+'" y="'+(xm.row*12-2.5)+'" width="15" height="15" rx="4" fill="none" stroke="#E5383B" stroke-width="1.8" pointer-events="none"/>';
-  let sp='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?5:12;sp+=(k?'L':'M')+(162+rr*Math.cos(a)).toFixed(2)+' '+(-17+rr*Math.sin(a)).toFixed(2)}
-  html+='<path d="'+sp+'Z" fill="#F2B705"/>';
-  svg.innerHTML=html;
-  /* mouse: hover shows the day, click on a gold cell opens it. touch: tap shows the day (and stays up),
-     a second tap on the same gold cell opens it, a tap anywhere else closes the label */
-  let picked=-1;
-  function show(r){
-    const d=+r.getAttribute('data-d'),rb=r.getBoundingClientRect(),tb=tile.getBoundingClientRect(),ms=MILE[d];
-    tip.textContent=dayName(d)+(d>TODAY?' · 还没到':ms?' · '+ms.label:d===TODAY?' · 今天':'');
-    const w=tip.offsetWidth,x=clamp(rb.left+rb.width/2-tb.left,w/2+8,tb.width-w/2-8);
-    tip.style.left=x+'px';tip.style.top=(rb.top-tb.top)+'px';tip.classList.add('on');
-  }
-  function hide(){tip.classList.remove('on');picked=-1}
-  svg.addEventListener('pointerover',function(e){if(e.pointerType==='touch')return;const r=e.target.closest&&e.target.closest('rect[data-d]');if(r)show(r);else hide()});
-  svg.addEventListener('pointerleave',function(e){if(e.pointerType!=='touch')hide()});
-  svg.addEventListener('pointerup',function(e){
-    const r=e.target.closest&&e.target.closest('rect[data-d]');if(!r){hide();return}
-    const d=+r.getAttribute('data-d'),link=r.classList.contains('link');
-    if(e.pointerType!=='touch'){if(link)location.href=MILE[d].url;return}
-    if(link&&picked===d){location.href=MILE[d].url;return}
-    show(r);picked=d;
-  });
-  document.addEventListener('pointerdown',function(e){if(picked>=0&&!svg.contains(e.target))hide()});
-  /* the same milestones as a real list for screen readers and keyboards */
-  document.getElementById('mileList').innerHTML=MILESTONES.filter(function(m){return doy(m.date)<=TODAY}).map(function(m){
-    return '<li>'+dayName(doy(m.date))+'：'+(m.url?'<a href="'+m.url+'">'+m.label+'</a>':m.label)+'</li>'}).join('');
-  /* numbers */
-  const past=TODAY+1,launched=MILESTONES.filter(function(m){return doy(m.date)<=TODAY}),last=launched[launched.length-1];
-  const elP=document.getElementById('rPast'),elL=document.getElementById('rLaunch');
-  document.getElementById('rLeft').textContent=past>=365?'这一年走完了':'还剩 '+(365-past)+' 天到 2027';
-  if(last){const a=document.getElementById('rLast');a.textContent=last.label;document.getElementById('rLastDay').textContent=dayName(doy(last.date))}
-  /* with motion on, start empty and let play() grow the tree and count up, so nothing visibly resets */
-  if(reduce){elP.textContent=past;elL.textContent=launched.length}else{elP.textContent='0';elL.textContent='0';tile.classList.add('pre')}
-  function play(){
-    if(reduce)return;tile.classList.remove('play','pre');void tile.offsetWidth;tile.classList.add('play');
-    const t0=performance.now();(function f(now){const q=Math.min(1,(now-t0)/1200),e=1-Math.pow(1-q,3);elP.textContent=Math.round(past*e);elL.textContent=Math.round(launched.length*e);if(q<1)requestAnimationFrame(f)})(t0);
-  }
-  /* sky: crimson glow + falling snow, drawn at 1x since the glass blurs it anyway */
-  const cv=sec.querySelector('.sky'),cx=cv.getContext('2d'),srnd=mulberry(31),SN=[];
-  let W=0,H=0,D=1,vis=false,raf=0,tk=0,played=false;
-  for(let i=0;i<160;i++)SN.push({x:srnd(),y:srnd(),r:.6+srnd()*1.8,a:.35+srnd()*.5,v:.0004+srnd()*.0008,ph:srnd()*6.28,big:0});
-  for(let i=0;i<14;i++)SN.push({x:srnd(),y:srnd(),r:7+srnd()*9,a:.1+srnd()*.12,v:.0008+srnd()*.0006,ph:srnd()*6.28,big:1});
-  function paint(){
-    if(!W)return;cx.setTransform(D,0,0,D,0,0);cx.fillStyle='#0B0A0D';cx.fillRect(0,0,W,H);
-    const m=Math.max(W,H*.6);let gx=W*(.66+.08*Math.sin(tk*.003)),gy=H*(.3+.04*Math.cos(tk*.0025)),g=cx.createRadialGradient(gx,gy,0,gx,gy,m*.6);
-    g.addColorStop(0,'rgba(160,20,44,.8)');g.addColorStop(.55,'rgba(80,10,24,.32)');g.addColorStop(1,'rgba(11,10,13,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
-    gx=W*(.3+.05*Math.cos(tk*.0031));gy=H*(.85+.03*Math.sin(tk*.0027));g=cx.createRadialGradient(gx,gy,0,gx,gy,m*.4);
-    g.addColorStop(0,'rgba(255,190,120,.22)');g.addColorStop(1,'rgba(255,190,120,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
-    cx.fillStyle='#FFFFFF';
-    for(const f of SN){const x=f.x*W,y=f.y*H;cx.globalAlpha=f.a;
-      if(f.big)cx.drawImage(FLAKE,x-f.r,y-f.r,f.r*2,f.r*2);else{cx.beginPath();cx.arc(x,y,f.r,0,6.283);cx.fill()}}
-    cx.globalAlpha=1;
-  }
-  /* soft flake drawn once, reused for every big flake */
-  const FLAKE=document.createElement('canvas');FLAKE.width=FLAKE.height=64;
-  (function(){const g=FLAKE.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#fff');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64)})();
-  /* snow moves every frame but repaints at ~30fps: the glass above re-blurs it on each paint */
-  function loop(){tk++;for(const f of SN){f.y+=f.v;f.x+=Math.sin(tk*.01+f.ph)*.0003;if(f.y>1.02){f.y=-.02;f.x=Math.random()}}if(tk%2===0)paint();raf=vis&&!reduce?requestAnimationFrame(loop):0}
-  function resize(){const r=sizeTo(sec,cv,1);W=r[0];H=r[1];D=r[2];paint()}
-  resize();
-  if('ResizeObserver' in window)new ResizeObserver(resize).observe(sec);else addEventListener('resize',resize);
-  watch(sec,function(v){vis=v;if(v&&!raf&&!reduce)raf=requestAnimationFrame(loop)});
-  watch(tile,function(v){if(v&&!played){played=true;play()}},'-15% 0px');
-})();
-
-/* ---------- 3 · gift: tinted glass shapes (Material 3 Expressive) over a big 2026 ---------- */
-(function(){
-  const box=document.querySelector('.shapes'),cv=box.querySelector('canvas'),ctx=cv.getContext('2d');
-  let W=0,H=0,D=1,vis=false,raf=0,hover=-1;
-  const F={
-    circle:function(){return 1},
-    cookie:function(a){return 1+.075*Math.cos(9*a)},
-    clover:function(a){return .9+.2*Math.cos(4*a)},
-    flower:function(a){return .94+.14*Math.cos(6*a)},
-    sunny:function(a){return 1+.1*Math.cos(8*a)},
-    star:function(a){return .86+.3*Math.cos(5*a)},
-    squircle:function(a){const c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));return .9/Math.pow(c*c*c*c+s*s*s*s,.25)}
-  };
-  const CYCLE=['cookie','clover','flower','sunny','squircle','circle'],STAR=['star','sunny','cookie'];
-  const FILL=['#F25C54','#0F7B53','#FFC2D1','#8FD9B6','#F25C54','#FFB703','#0F7B53','#FFC2D1','#F25C54','#8FD9B6'];
-  const SH=[];
-  SH.push({row:0,col:0,n:1,from:'star',to:'star',m:1,vm:0,s:1,vs:0,ts:1,rot:-Math.PI/2,vr:.004,c:'#FFB703',star:true,wave:0});
-  let ci=0;
-  for(let r=1;r<=4;r++)for(let c=0;c<r;c++){const f=CYCLE[(r*2+c)%CYCLE.length];SH.push({row:r,col:c,n:r,from:f,to:f,m:1,vm:0,s:1,vs:0,ts:1,rot:(r+c)*.7,vr:(c%2?-1:1)*.003,c:FILL[ci++],wave:0})}
-  SH.push({row:5,col:0,n:1,from:'squircle',to:'squircle',m:1,vm:0,s:1,vs:0,ts:1,rot:0,vr:0,c:'#0B3D2C',trunk:true,wave:0});
-  let U=1,TOP=0;
-  function place(){
-    const x0=W*.04,x1=W*.96,y0=H*.02,y1=H*.73;U=Math.min((x1-x0)/4.3,(y1-y0)/5.7);TOP=y0;const cx=W/2;
-    SH.forEach(function(s){if(s.trunk){s.x=cx;s.y=y0+U*5.27;s.R=U*.28;return}s.x=cx+(s.col-(s.n-1)/2)*U*1.02;s.y=y0+U*.55+s.row*U;s.R=s.star?U*.5:U*.47});
-  }
-  const bgc=document.createElement('canvas'),bgx=bgc.getContext('2d'),mid=document.createElement('canvas'),mdx=mid.getContext('2d'),blc=document.createElement('canvas'),blx=blc.getContext('2d');
-  function paintBg(){
-    bgc.width=cv.width;bgc.height=cv.height;bgx.setTransform(D,0,0,D,0,0);bgx.fillStyle='#EEF5EF';bgx.fillRect(0,0,W,H);
-    /* 2026 sits under the tree, fully readable; only the glass trunk overlaps its top edge */
-    const fs=W*.3;bgx.fillStyle='#8CC9A8';bgx.textAlign='center';bgx.textBaseline='middle';bgx.font='900 '+fs+'px "Roboto Flex","Inter",sans-serif';
-    if('letterSpacing' in bgx)bgx.letterSpacing=(-fs*.02)+'px';bgx.fillText('2026',W/2,H*.83);if('letterSpacing' in bgx)bgx.letterSpacing='0px';
-    mid.width=Math.max(1,Math.round(cv.width/4));mid.height=Math.max(1,Math.round(cv.height/4));mdx.imageSmoothingQuality='high';mdx.drawImage(bgc,0,0,mid.width,mid.height);
-    blc.width=Math.max(1,Math.round(cv.width/14));blc.height=Math.max(1,Math.round(cv.height/14));blx.imageSmoothingQuality='high';blx.drawImage(mid,0,0,blc.width,blc.height);
-  }
-  function path(s){
-    const A=F[s.from],B=F[s.to],R=s.R*s.s,N=96;ctx.beginPath();
-    for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,r=R*(A(a)*(1-s.m)+B(a)*s.m),x=s.x+r*Math.cos(a+s.rot),y=s.y+r*Math.sin(a+s.rot);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)}
-    ctx.closePath();
-  }
-  function glassShape(s){
-    const R=s.R*s.s,x0=s.x-R*1.5,y0=s.y-R*1.5,sz=R*3;
-    ctx.save();path(s);ctx.shadowColor='rgba(11,61,44,.25)';ctx.shadowBlur=R*.5;ctx.shadowOffsetY=R*.18;ctx.fillStyle='#EEF5EF';ctx.fill();ctx.restore();
-    ctx.save();path(s);ctx.clip();ctx.drawImage(blc,0,0,W,H);
-    ctx.globalAlpha=.66;ctx.fillStyle=s.c;ctx.fillRect(x0,y0,sz,sz);ctx.globalAlpha=1;
-    const g=ctx.createLinearGradient(s.x-R,s.y-R,s.x+R*.6,s.y+R*.6);g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(.5,'rgba(255,255,255,.06)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(x0,y0,sz,sz);
-    ctx.restore();
-    path(s);const rg=ctx.createLinearGradient(s.x-R,s.y-R,s.x+R,s.y+R);rg.addColorStop(0,'rgba(255,255,255,.95)');rg.addColorStop(.5,'rgba(255,255,255,.2)');rg.addColorStop(1,'rgba(255,255,255,.55)');
-    ctx.strokeStyle=rg;ctx.lineWidth=Math.max(1.2,R*.045);ctx.stroke();
-  }
-  function morph(s,kick){
-    if(s.trunk){if(!reduce)s.vs+=kick||.08;return}
-    const cyc=s.star?STAR:CYCLE;s.from=s.m>.5?s.to:s.from;const i=cyc.indexOf(s.from);s.to=cyc[(i+1)%cyc.length];
-    s.m=reduce?1:0;s.vm=0;if(!reduce)s.vs+=kick||.08;
-  }
-  function wave(){if(reduce){SH.forEach(function(s){morph(s)});draw();return}SH.forEach(function(s){s.wave=1+s.row*7+s.col*3});kick()}
-  function step(){SH.forEach(function(s){s.vm+=(1-s.m)*.09;s.vm*=.74;s.m+=s.vm;s.vs+=(s.ts-s.s)*.14;s.vs*=.72;s.s+=s.vs;s.rot+=s.vr;if(s.wave&&--s.wave===0)morph(s,.14)})}
-  function draw(){if(!W)return;ctx.setTransform(D,0,0,D,0,0);ctx.drawImage(bgc,0,0,W,H);SH.forEach(glassShape)}
-  function frame(){step();draw();raf=vis&&!reduce?requestAnimationFrame(frame):0}
-  function kick(){if(vis&&!raf&&!reduce)raf=requestAnimationFrame(frame)}
-  function resize(){const r=sizeTo(box,cv);W=r[0];H=r[1];D=r[2];place();paintBg();draw()}
-  cv.addEventListener('pointermove',function(e){
-    const b=cv.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;let h=-1;
-    SH.forEach(function(s,i){if(Math.hypot(px-s.x,py-s.y)<s.R*1.05)h=i});
-    if(h!==hover){if(hover>=0)SH[hover].ts=1;hover=h;if(h>=0){SH[h].ts=reduce?1:1.16;morph(SH[h])}if(reduce)draw()}
-  });
-  cv.addEventListener('pointerleave',function(){if(hover>=0)SH[hover].ts=1;hover=-1});
-  cv.addEventListener('click',function(){if(hover<0)wave()});
-  /* the gift: a Christmas Eve drop. At a moment the server picks at random (between 20:00 and 23:30 Beijing
-     time, unknown even to me) the first five presses each win a unique prize code. Everyone else, before or
-     after, draws a 2027 新年签. Before Dec 24 (visitor's clock) nothing is sent to the server. */
-  const API=(function(){const q=new URLSearchParams(location.search).get('api');return q&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(q)?q:'https://naza-xmas.naza-xmas.workers.dev'})();
-  const TESTNOW=/^http:\/\/(localhost|127\.0\.0\.1)/.test(API)?new URLSearchParams(location.search).get('testnow'):null;
-  const QIAN=[
-    ['上上签','新年的第一次提交，一次通过。'],['大吉','想做的那个东西，明年会真的做出来。'],['上签','Bug 自己认错，需求不再改。'],
-    ['大吉','好运像缓存一样，次次命中。'],['上上签','明年遇到的人，都比预想的好一点。'],['中吉','慢一点也没关系，方向是对的。'],
-    ['大吉','睡得着，吃得香，代码跑得动。'],['上签','你等的那条消息，会在一个普通的晚上到来。'],['上上签','存档不丢，进度不卡，Boss 一次过。'],
-    ['大吉','钱包和心情一起变厚。'],['上签','每一次「再试一次」都会值得。'],['中吉','给自己留一点空白，好事会从那里进来。'],
-    ['大吉','明年的你，会感谢今年没放弃的自己。'],['上上签','灵感按时上班，拖延准时下班。'],['上签','想去的地方，至少去成一个。'],
-    ['大吉','网速很快，烦恼很慢。'],['上签','惦记你的人，比你以为的多。'],['上上签','身体健康，这是最大的一张底牌。'],
-    ['大吉','重要的人都在，重要的事都顺。'],['中吉','先把今天过好，明年自然会好。'],['上签','少一点内耗，多一点开心。'],
-    ['大吉','你写下的愿望清单，会被划掉一大半。'],['上上签','遇到难题时，刚好有人愿意帮忙。'],['上签','周末不加班，假期不下雨。']
-  ];
-  const card=document.getElementById('giftCard'),fab=document.getElementById('fab'),EVE=new Date(YEAR,11,24);
-  const store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-  let tempDevice=null;
-  function device(){let d=store.get('xmasDevice');if(!d){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9-]/g,'').slice(0,64);store.set('xmasDevice',d);if(!store.get('xmasDevice'))d=tempDevice=tempDevice||d}return d}
-  /* one 签 per device: drawn once, the same one every time after */
-  function qian(){let i=parseInt(store.get('xmasQian'),10);if(!(i>=0&&i<QIAN.length)){i=Math.floor(Math.random()*QIAN.length);store.set('xmasQian',String(i))}return i}
-  const esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-  function qianHTML(note){const i=qian(),q=QIAN[i];
-    return '<span class="note">'+note+'</span><div class="qian"><div class="q-head"><span class="q-lv">'+q[0]+'</span>2027 新年签 · 第 '+String(i+1).padStart(2,'0')+' 签</div><p>'+q[1]+'</p><small>截个图，明年这时候对一对。</small></div>'}
-  function prizeHTML(code,rank,again){
-    return '<small>'+(again?'你已经抢到过了':'恭喜，你是第 '+rank+' 位')+'</small><b>平安夜奖励码</b><div class="code">'+esc(code)+'</div><span>截图这张卡，找 Naza 兑换奖励。这个码只属于你，别发到群里。</span><button type="button" class="copy" id="copyCode">复制兑换码</button>'}
-  function show(html,prize,say){card.className='gift-card'+(prize?' prize':'');card.innerHTML=html;card.hidden=false;document.getElementById('live').textContent=say}
-  const NOTE={early:'奖励码还没掉下来。今晚某个时刻会掉，过一会儿再来按。先送你一支签：',gone:'5 个奖励码已经被领走了。没关系，这支签是你的：',
-    slow:'按得太快了，过 10 秒再试。先看看你的签：',closed:'这次的奖励码活动已经结束。这支签送你：',taken:'你所在的网络已经有人抢到过奖励码了，每个网络只能中一次。这支签是你的：',down:'奖励码那边暂时连不上，过一会儿再试。先看看你的签：'};
-  let busy=false;
-  async function openGift(){
-    if(busy)return;wave();
-    const left=EVE-now();
-    if(left>0){const h=Math.ceil(left/36e5),d=Math.floor(h/24),t=(d?d+' 天 ':'')+(h%24)+' 小时';
-      const note='还有 '+t+'到平安夜。那天晚上的某个时刻，这里会掉下 5 个奖励码。先送你一支签：';show(qianHTML(note),false,note);return}
-    busy=true;fab.disabled=true;fab.textContent='拆开中…';
-    let r=null;
-    try{const h={'Content-Type':'application/json'};if(TESTNOW)h['X-Test-Now']=TESTNOW;
-      const res=await fetch(API+'/claim',{method:'POST',headers:h,body:JSON.stringify({device:device()})});r=await res.json()}catch(e){r=null}
-    busy=false;fab.disabled=false;fab.textContent='再按一次';
-    const res=r&&r.result;
-    if((res==='win'||res==='already')&&r.code){store.set('xmasCode',r.code);
-      show(prizeHTML(r.code,r.rank,res==='already'),true,res==='win'?'恭喜，你抢到了第 '+r.rank+' 个奖励码：'+r.code:'你已经抢到过奖励码：'+r.code);
-      if(res==='win')wave();return}
-    const saved=store.get('xmasCode');
-    if(saved&&(!r||res==='slow')){show(prizeHTML(saved,0,true),true,'你的奖励码：'+saved);return}
-    const note=NOTE[res]||NOTE.down;show(qianHTML(note),false,note);
-  }
-  fab.addEventListener('click',openGift);
-  function selectCode(){const el=card.querySelector('.code');if(!el)return;const rg=document.createRange();rg.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(rg)}
-  card.addEventListener('click',function(e){
-    if(e.target.id!=='copyCode')return;const b=e.target,c=card.querySelector('.code').textContent;
-    const done=function(){b.textContent='已复制'};
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(done,selectCode);else selectCode();
-  });
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(W){paintBg();draw()}});
-  resize();
-  if('ResizeObserver' in window)new ResizeObserver(resize).observe(box);else addEventListener('resize',resize);
-  watch(box,function(v){vis=v;kick()});
-})();
-})();
-</script>
+<script src="core.js?v=2"></script>
+<script src="scene.js?v=2"></script>
+<script src="glass.js?v=2"></script>
+<script src="page.js?v=2"></script>
+<script src="depth.js?v=2"></script>
 </body>
 </html>
