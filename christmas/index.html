@@ -22,6 +22,10 @@ try{sessionStorage.setItem('wentXmas','1')}catch(e){}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- loaded without blocking: if Google Fonts is slow or unreachable the page still paints at once with system fonts -->
 <link rel="stylesheet" id="webfonts" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap">
+<link rel="preload" as="script" href="core.js?v=6">
+<link rel="preload" as="script" href="page.js?v=6">
+<link rel="preload" as="script" href="scene.js?v=6">
+<link rel="preload" as="script" href="glass.js?v=6">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 /* Christmas 2026. One set of lights runs behind the whole page (scene.js); the sections are glass laid over it.
@@ -201,7 +205,7 @@ footer small{font-size:13px;color:var(--faint)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media (prefers-reduced-transparency:reduce){.glass{background:#1b1719;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
-<link rel="stylesheet" href="extras.css?v=5">
+<link rel="stylesheet" href="extras.css?v=6">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -303,10 +307,18 @@ footer small{font-size:13px;color:var(--faint)}
 </footer>
 <div id="toast" class="glass" hidden></div>
 <div class="sr" aria-live="polite" id="live"></div>
-<script src="core.js?v=5"></script>
-<script src="scene.js?v=5"></script>
-<script src="glass.js?v=5"></script>
-<script src="page.js?v=5"></script>
-<script src="depth.js?v=5"></script>
+<script>
+/* load the page's scripts so that a flaky connection can't leave it dead: every file is retried, the 3D ones are
+   optional (after 10 s the page carries on without them), and a press on the gift before all is ready is remembered */
+(function(){
+  var V='?v=6',early=document.getElementById('fab');early.addEventListener('click',function(){window.xmasEarly=true},{once:true});
+  function load(name){return new Promise(function(done){(function go(n){
+    var s=document.createElement('script');s.src=name+V+(n?'&r='+n:'');s.onload=function(){done(true)};
+    s.onerror=function(){s.remove();if(n<4)setTimeout(function(){go(n+1)},500*(n+1));else done(false)};document.body.appendChild(s)})(0)})}
+  function within(p,ms){return Promise.race([p,new Promise(function(r){setTimeout(r,ms)})])}
+  function must(ok){if(!ok){early.textContent='没加载全，点这里刷新';early.onclick=function(){location.reload()};throw 0}}
+  load('core.js').then(must).then(function(){return within(Promise.all([load('scene.js'),load('glass.js')]),10000)}).then(function(){return load('page.js')}).then(must).then(function(){return load('depth.js')}).catch(function(){});
+})();
+</script>
 </body>
 </html>

@@ -132,7 +132,8 @@ function qianHTML(note){const i=qian(),q=QIAN[i];
 function prizeHTML(code,rank,again){
   return '<div class="foil" aria-hidden="true"></div><small>'+(again?'你已经抢到过了':'恭喜，你是第 '+rank+' 位')+'</small><b>平安夜奖励码</b><div class="code">'+esc(code)+'</div><span>截图这张卡，找 Naza 兑换奖励。这个码只属于你，别发到群里。</span><button type="button" class="copy" id="copyCode">复制兑换码</button>'}
 function show(html,prize,say){card.className='gift-card'+(prize?' prize':'');card.innerHTML=html;card.hidden=false;X.say(say);if(!prize)frost();
-  if(card.getBoundingClientRect().bottom>innerHeight-12)card.scrollIntoView({block:innerHeight<760?'center':'end',behavior:reduce?'auto':'smooth'})}
+  /* a prize can arrive while the visitor has scrolled on: bring it into view from above as well */
+  const at=card.getBoundingClientRect();if(at.bottom>innerHeight-12||(prize&&at.top<70))card.scrollIntoView({block:innerHeight<760?'center':'end',behavior:reduce?'auto':'smooth'})}
 const NOTE={early:'奖励码还没掉下来。今晚某个时刻会掉，过一会儿再来按。先送你一支签：',gone:'5 个奖励码已经被领走了。没关系，这支签是你的：',
   slow:'按得太快了，过 10 秒再试。先看看你的签：',closed:'这次的奖励码活动已经结束。这支签送你：',taken:'你所在的网络已经有人抢到过奖励码了，每个网络只能中一次。这支签是你的：',down:'网络连不上奖励码那边，已经换线路试过了。过一会儿再按一次，签先给你：'};
 const sayQian=(note,kb)=>note+(wiped?QIAN[qian()][1]:'签文蒙着一层霜，'+(kb?'按回车擦掉它。':'擦掉它就能看到。'));
@@ -163,28 +164,28 @@ async function claim(status,late){
   const a=await round(status,late);let r=a.r;
   if(r&&(r.result!=='slow'||a.sure))return r;          /* a real answer, or a press that truly came too soon */
   /* an earlier try may have been counted without its answer reaching us: wait out the 10 s limit, then ask again */
-  for(let k=0;k<2&&(!r||r.result==='slow');k++){status(r?'快好了，再等 10 秒。先看看你的签：':'信号不太好，正在再试一次。先看看你的签：');await pause(r?10500:1500);r=(await ask(HOSTS[0],18000))||r}
+  for(let k=0;k<2&&(!r||r.result==='slow');k++){status(r?'快好了，再等 10 秒。先看看你的签：':'信号不太好，正在再试一次。先看看你的签：');await pause(r?10500:1500);r=(await round(status,late)).r||r}
   return r;
 }
 /* change the line above the 签 without redrawing it, so a half-wiped frost stays as it is */
 function setNote(t,kb){const n=card.querySelector('.note');if(n&&!card.hidden&&!card.classList.contains('prize')){n.textContent=t;return false}show(qianHTML(t),false,sayQian(t,kb));return true}
-let busy=false;
+let busy=false,won=null;   /* won: also kept here, for browsers that block localStorage */
 async function openGift(e){
   if(busy)return;const kb=!!e&&e.detail===0;X.glass.wave();X.sound.ping(4);
   /* a code this device has won is always shown, whatever the network or the server says now */
-  const saved=store.get('xmasCode');
+  const saved=store.get('xmasCode')||won;
   if(saved){show(prizeHTML(saved,0,true),true,'你的奖励码：'+saved);hop(kb);return}
   const ms=X.EVE-X.now();
   if(ms>0){const h=Math.ceil(ms/36e5),d=Math.floor(h/24),t=(d?d+' 天 ':'')+(h%24)+' 小时';
     setNote('还有 '+t+'到平安夜。那天晚上的某个时刻，这里会掉下 5 个奖励码。先送你一支签：',kb);hop(kb);return}
   /* the 签 comes at once and never waits for the network; the prize is looked up meanwhile */
-  busy=true;fab.disabled=true;fab.textContent='看看有没有码…';setNote('正在看奖励码掉下来没有。先看看你的签：',kb);hop(kb);
-  const prize=function(r){const fresh=!store.get('xmasCode');   /* first time this device sees it, even if the winning answer itself was lost */
+  busy=true;fab.disabled=true;fab.textContent='看看有没有码…';try{setNote('正在看奖励码掉下来没有。先看看你的签：',kb);hop(kb)}catch(e){}   /* a drawing problem must not stop the claim */
+  const prize=function(r){if(won)return;won=r.code;const fresh=!store.get('xmasCode');   /* first time this device sees it, even if the winning answer itself was lost */
     store.set('xmasCode',r.code);store.set('xmasAsk','');
     show(prizeHTML(r.code,r.rank,!fresh),true,fresh?'恭喜，你抢到了第 '+r.rank+' 个奖励码：'+r.code:'你已经抢到过奖励码：'+r.code);
     if(fresh){X.glass.wave();confetti(card);[0,2,4,7,9].forEach((n,i)=>setTimeout(()=>X.sound.ping(n),i*110))}hop(kb)};
   /* remember that a question is out: if the page closes before the answer, it is asked again on the next visit */
-  store.set('xmasAsk',String(Date.now()));let r=null;try{r=await claim(t=>setNote(t),prize)}catch(e){}if(r)store.set('xmasAsk','');
+  store.set('xmasAsk',String(Date.now()));let r=null;try{r=await claim(function(t){if(!won)setNote(t)},prize)}catch(e){}if(r&&r.result!=='slow')store.set('xmasAsk','');
   busy=false;fab.disabled=false;fab.textContent='再按一次';
   const res=r&&r.result;
   if((res==='win'||res==='already')&&r.code){prize(r);return}
@@ -192,6 +193,7 @@ async function openGift(e){
   const note=NOTE[res]||NOTE.down;setNote(note,kb);X.say(note);
 }
 fab.addEventListener('click',openGift);
+if(window.xmasEarly)setTimeout(openGift,0);   /* pressed while the page was still loading */
 /* an answer never came last time (page closed, signal lost): ask again by itself, once, when the gift is in view.
    Only for someone who had pressed, and only for a day; a code won back then appears now */
 (function(){const at=+store.get('xmasAsk')||0;if(!at||store.get('xmasCode')||Date.now()-at>864e5)return;let did=false;vis($('gift'),function(v){if(v&&!did){did=true;openGift()}})})();
@@ -211,7 +213,7 @@ let refrost=null;
 function frost(){
   refrost=null;const face=card.querySelector('.q-face');if(!face||wiped)return;
   const cv=document.createElement('canvas');cv.className='frost';cv.tabIndex=0;cv.setAttribute('role','button');cv.setAttribute('aria-label','擦掉霜，看签文');
-  const x=cv.getContext('2d');if(!x){melt(true);return}
+  const x=cv.getContext('2d');if(!x){card.querySelector('.qian').classList.add('clear');return}   /* no canvas: just show the words */
   face.appendChild(cv);
   const GX=26,GY=8;let W=0,H=0,D=1,seen=new Uint8Array(GX*GY),n=0,last=null,drips=[],raf=0,over=false;
   function paint(){

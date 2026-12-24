@@ -60,6 +60,15 @@ async function route(request, env, cors) {
     return json({ ok: true }, 200, cors);
   }
 
+  // Self-check: the database answers, and "key" is the same on both addresses only if both hold the same SALT
+  // (a fingerprint of a long random secret; it gives nothing away).
+  if (pathname === "/ready") {
+    if (method !== "GET") return json({ error: "method_not_allowed" }, 405, { ...cors, Allow: "GET" });
+    const cfg = config(env);
+    await env.DB.prepare("SELECT COUNT(*) AS n FROM winners").first();
+    return json({ ok: true, key: (await sha256hex("ready:" + cfg.salt)).slice(0, 8) }, 200, cors);
+  }
+
   if (pathname === "/claim") {
     if (method === "OPTIONS") return preflight(env, cors, "POST, OPTIONS");
     if (method !== "POST") return json({ error: "method_not_allowed" }, 405, { ...cors, Allow: "POST, OPTIONS" });
