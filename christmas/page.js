@@ -23,8 +23,8 @@ function copyText(t,btn,el){
   const show=function(on){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.title=on?'关掉八音盒':'打开八音盒'};show(false);
   b.addEventListener('click',()=>X.sound.toggle());X.on('sound',show)})();
 function words(){const n=X.now(),d=(n.getMonth()+1)*100+n.getDate();
-  if(n.getFullYear()>X.YEAR||d>1226)return'新年快乐';return d===1224?'平安喜乐':'Merry Christmas'}
-function title(w){const h=$('words');h.textContent=w;h.lang=/^[a-z ]+$/i.test(w)?'en':'zh-CN'}
+  if(n.getFullYear()>X.YEAR||d>1226)return'Happy 2027';return'Merry Christmas'}
+function title(w){const h=$('words');h.textContent=w;h.lang=/^[a-z0-9 ]+$/i.test(w)?'en':'zh-CN'}
 title(words());
 
 /* ================= clocks ================= */
@@ -35,7 +35,7 @@ function tick(){
   const n=X.now();
   if(n<X.XMAS){cdL.textContent='距离圣诞';cd.textContent=left(X.XMAS-n)}
   else if(n<X.NEWYEAR){cdL.textContent=X.today()===X.DEC25?'今天是圣诞，距离 2027':'距离 2027';cd.textContent=left(X.NEWYEAR-n)}
-  else{cdL.textContent='2027';cd.textContent='新年快乐'}
+  else{cdL.textContent='2027';cd.textContent='Happy New Year'}
   if(rLeft)rLeft.textContent=n<X.NEWYEAR?left(X.NEWYEAR-n):'已经到了';
   if(before&&n>=X.XMAS){before=false;if(document.hidden)midnightDue=true;else midnight()}
   label();
@@ -105,8 +105,10 @@ const past=()=>X.TODAY+1;
    A Christmas Eve drop. At a moment the server picks at random (between 20:00 and 23:30 Beijing time, unknown even
    to me) the first five presses each win a unique prize code. Everyone else, before or after, draws a 2027 新年签.
    Before Dec 24 (visitor's clock) nothing is sent to the server. */
-const API=(function(){const q=new URLSearchParams(location.search).get('api');return q&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(q)?q:'https://naza-xmas.naza-xmas.workers.dev'})();
-const TESTNOW=/^http:\/\/(localhost|127\.0\.0\.1)/.test(API)?new URLSearchParams(location.search).get('testnow'):null;
+/* the same service at two addresses. Mainland China blocks *.workers.dev but not *.pages.dev, so pages.dev goes first. */
+const LOCAL=(function(){const q=new URLSearchParams(location.search).get('api');return q&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(q)?q:null})();
+const HOSTS=LOCAL?[LOCAL]:['https://naza-xmas.pages.dev','https://naza-xmas.naza-xmas.workers.dev'];
+const TESTNOW=LOCAL?new URLSearchParams(location.search).get('testnow'):null;
 const QIAN=[
   ['上上签','新年的第一次提交，一次通过。'],['大吉','想做的那个东西，明年会真的做出来。'],['上签','Bug 自己认错，需求不再改。'],
   ['大吉','好运像缓存一样，次次命中。'],['上上签','明年遇到的人，都比预想的好一点。'],['中吉','慢一点也没关系，方向是对的。'],
@@ -132,32 +134,52 @@ function prizeHTML(code,rank,again){
 function show(html,prize,say){card.className='gift-card'+(prize?' prize':'');card.innerHTML=html;card.hidden=false;X.say(say);if(!prize)frost();
   if(card.getBoundingClientRect().bottom>innerHeight-12)card.scrollIntoView({block:innerHeight<760?'center':'end',behavior:reduce?'auto':'smooth'})}
 const NOTE={early:'奖励码还没掉下来。今晚某个时刻会掉，过一会儿再来按。先送你一支签：',gone:'5 个奖励码已经被领走了。没关系，这支签是你的：',
-  slow:'按得太快了，过 10 秒再试。先看看你的签：',closed:'这次的奖励码活动已经结束。这支签送你：',taken:'你所在的网络已经有人抢到过奖励码了，每个网络只能中一次。这支签是你的：',down:'奖励码那边暂时连不上，过一会儿再试。先看看你的签：'};
+  slow:'按得太快了，过 10 秒再试。先看看你的签：',closed:'这次的奖励码活动已经结束。这支签送你：',taken:'你所在的网络已经有人抢到过奖励码了，每个网络只能中一次。这支签是你的：',down:'网络连不上奖励码那边，已经换线路试过了。过一会儿再按一次，签先给你：'};
 const sayQian=(note,kb)=>note+(wiped?QIAN[qian()][1]:'签文蒙着一层霜，'+(kb?'按回车擦掉它。':'擦掉它就能看到。'));
 /* after a keyboard press, move on to the thing to press next (a second Enter on the gift button would claim again) */
 function hop(kb){if(!kb)return;const t=card.querySelector('.frost')||card.querySelector('#copyCode')||fab;t.focus({preventScroll:true})}
+/* one request to one address. null = no usable answer (blocked, timed out, server error) */
+async function ask(host,ms){
+  const ab=window.AbortController?new AbortController():null,h={'Content-Type':'application/json'};if(TESTNOW)h['X-Test-Now']=TESTNOW;let t=0;
+  const late=new Promise(r=>{t=setTimeout(function(){if(ab)ab.abort();r(null)},ms)});
+  const go=(async function(){try{const res=await fetch(host+'/claim',{method:'POST',headers:h,body:JSON.stringify({device:device()}),signal:ab?ab.signal:undefined}),r=await res.json();return r&&r.result&&r.result!=='error'?r:null}catch(e){return null}})();
+  const r=await Promise.race([go,late]);clearTimeout(t);return r;
+}
+/* try each address in turn. Safe to repeat: the server gives a device that has already won the same code again.
+   A try whose answer got lost may still have been counted, so a "too fast" after one means: wait out the 10 s, then ask once more. */
+async function claim(status){
+  let lost=false;const plan=HOSTS.length>1?[[0,7000],[1,5000],[0,12000]]:[[0,8000],[0,12000]];
+  for(const p of plan){
+    if(lost)status('网络有点慢，正在换条线路再试。先看看你的签：');
+    const r=await ask(HOSTS[p[0]],p[1]);
+    if(r){if(r.result==='slow'&&lost){status('快好了，再等 10 秒。先看看你的签：');await new Promise(f=>setTimeout(f,10500));return(await ask(HOSTS[p[0]],12000))||r}return r}
+    lost=true}
+  return null;
+}
+/* change the line above the 签 without redrawing it, so a half-wiped frost stays as it is */
+function setNote(t,kb){const n=card.querySelector('.note');if(n&&!card.hidden&&!card.classList.contains('prize')){n.textContent=t;return false}show(qianHTML(t),false,sayQian(t,kb));return true}
 let busy=false;
 async function openGift(e){
   if(busy)return;const kb=!!e&&e.detail===0;X.glass.wave();X.sound.ping(4);
+  /* a code this device has won is always shown, whatever the network or the server says now */
+  const saved=store.get('xmasCode');
+  if(saved){show(prizeHTML(saved,0,true),true,'你的奖励码：'+saved);hop(kb);return}
   const ms=X.EVE-X.now();
   if(ms>0){const h=Math.ceil(ms/36e5),d=Math.floor(h/24),t=(d?d+' 天 ':'')+(h%24)+' 小时';
-    const note='还有 '+t+'到平安夜。那天晚上的某个时刻，这里会掉下 5 个奖励码。先送你一支签：';show(qianHTML(note),false,sayQian(note,kb));hop(kb);return}
-  busy=true;fab.disabled=true;fab.textContent='拆开中…';
-  /* give up after 12 s; if the server did count the press, the next one returns the same code */
-  let r=null;const ab=window.AbortController?new AbortController():null,to=setTimeout(()=>ab&&ab.abort(),12000);
-  try{const h={'Content-Type':'application/json'};if(TESTNOW)h['X-Test-Now']=TESTNOW;
-    const res=await fetch(API+'/claim',{method:'POST',headers:h,body:JSON.stringify({device:device()}),signal:ab?ab.signal:undefined});r=await res.json()}catch(e){r=null}clearTimeout(to);
+    setNote('还有 '+t+'到平安夜。那天晚上的某个时刻，这里会掉下 5 个奖励码。先送你一支签：',kb);hop(kb);return}
+  /* the 签 comes at once and never waits for the network; the prize is looked up meanwhile */
+  busy=true;fab.disabled=true;fab.textContent='看看有没有码…';setNote('正在看奖励码掉下来没有。先看看你的签：',kb);hop(kb);
+  let r=null;try{r=await claim(t=>setNote(t))}catch(e){}
   busy=false;fab.disabled=false;fab.textContent='再按一次';
   const res=r&&r.result;
   if((res==='win'||res==='already')&&r.code){store.set('xmasCode',r.code);
     show(prizeHTML(r.code,r.rank,res==='already'),true,res==='win'?'恭喜，你抢到了第 '+r.rank+' 个奖励码：'+r.code:'你已经抢到过奖励码：'+r.code);
     if(res==='win'){X.glass.wave();confetti(card);[0,2,4,7,9].forEach((n,i)=>setTimeout(()=>X.sound.ping(n),i*110))}hop(kb);return}
-  const saved=store.get('xmasCode');
-  /* a code this device has won is always shown, whatever the server says now (closed, busy, unreachable) */
-  if(saved){show(prizeHTML(saved,0,true),true,'你的奖励码：'+saved);hop(kb);return}
-  const note=NOTE[res]||NOTE.down;show(qianHTML(note),false,sayQian(note,kb));hop(kb);
+  const note=NOTE[res]||NOTE.down;setNote(note,kb);X.say(note);
 }
 fab.addEventListener('click',openGift);
+/* from Christmas Eve on, open the connection when the gift comes into view, so the press itself is quick */
+if(!LOCAL&&X.now()>=X.EVE)vis($('gift'),function(v){if(!v||document.getElementById('warm'))return;const l=document.createElement('link');l.id='warm';l.rel='preconnect';l.href=HOSTS[0];l.crossOrigin='';document.head.appendChild(l)});
 card.addEventListener('click',function(e){
   if(e.target.id==='copyCode'){const c=card.querySelector('.code');copyText(c.textContent,e.target,c)}
   if(e.target.id==='saveQian')saveQian();

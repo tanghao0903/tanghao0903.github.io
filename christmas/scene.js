@@ -426,7 +426,7 @@ function edges(px,w,h){
 }
 /* two halves, one each side of the tree. Four characters fill two each; two English words share one letter size,
    each centred in its own half: beside the tree on wide screens, stacked above it on phones */
-const LATIN='"Roboto Flex","Inter","Helvetica Neue",Arial,sans-serif',latin=()=>/^[a-z ]+$/i.test(words);
+const LATIN='"Roboto Flex","Inter","Helvetica Neue",Arial,sans-serif',latin=()=>/^[a-z0-9 ]+$/i.test(words);
 let wordsFor=null;
 function setWords(w){
   words=w;wordsFor=phone;const c=document.createElement('canvas');c.width=2048;c.height=560;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#000';x.fillRect(0,0,2048,560);x.fillStyle='#fff';x.textBaseline='middle';x.textAlign='center';
@@ -692,7 +692,7 @@ X.scene={next:next,toTree:toTree,spell:spell,meteor:meteor,blizzard:blizzard,fir
   pick:d=>{S.pick=d;wake()},state:S,
   /* start once the fonts for the big characters are in (or after a short wait) */
   start:function(w,after){words=w;let done=false;const go=function(){if(done)return;done=true;resize();ready();scroll();if(S.intro<1)S.introT=0;wake();if(after)after()};
-    const f=X.font(/^[a-z ]+$/i.test(w)?'800 extra-condensed 200px "Roboto Flex"':'900 200px "Noto Sans SC"',w);X.font('900 150px "Noto Sans SC"','Merry Christmas').catch(()=>{});X.font('800 extra-condensed 200px "Roboto Flex"','Merry Christmas').catch(()=>{});
+    const f=X.font(/^[a-z0-9 ]+$/i.test(w)?'800 extra-condensed 200px "Roboto Flex"':'900 200px "Noto Sans SC"',w);X.font('900 150px "Noto Sans SC"','Merry Christmas').catch(()=>{});X.font('800 extra-condensed 200px "Roboto Flex"','Merry Christmas').catch(()=>{});
     f.then(go,go);setTimeout(go,1200);f.then(function(){if(done)ready()},function(){})},
   /* debug: jump the clock forward */
   tick:function(s){if(!fbo)return;for(let i=0;i<s*30;i++)update(1/30);repick();render()}};

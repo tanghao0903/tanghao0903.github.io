@@ -1,0 +1,18 @@
+# The same prize API as ../wrangler.toml, on *.pages.dev. Mainland China blocks *.workers.dev (0 of 10 test
+# nodes could reach it on 2026-12-24) but not *.pages.dev (10 of 10), so the page calls this one first.
+# Same code, same D1 database, same SALT secret. Keep [vars] identical to ../wrangler.toml.
+name = "naza-xmas"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"
+
+[vars]
+WINDOW_START = "2026-12-24T12:00:00Z"
+WINDOW_END = "2026-12-24T15:30:00Z"
+CLOSE_AT = "2026-12-25T16:00:00Z"
+WINNERS = "5"
+ALLOWED_ORIGINS = "https://nazajtang.work,https://www.nazajtang.work"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "naza-xmas"
+database_id = "f20d3b15-fe50-4ada-a353-582f9a0235b6"

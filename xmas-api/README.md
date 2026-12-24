@@ -24,6 +24,20 @@ npx wrangler deploy
 
 `deploy` 会打印网址（形如 `https://naza-xmas.<你的子域>.workers.dev`），前端用这个地址：已填进 `christmas/index.html`（`https://naza-xmas.naza-xmas.workers.dev`）；以后地址变了，改那里的 `API`。打开 `<网址>/health` 应该看到 `{"ok":true}`。
 
+## 两个地址，同一个服务
+
+国内连不上 `*.workers.dev`（2026-12-24 从 10 个国内节点测试，0 个能通），但能连上 `*.pages.dev`（10 个全通）。所以同一份代码、同一个数据库还部署在 `https://naza-xmas.pages.dev`，页面先用它，不通再换 `workers.dev`。
+
+改了 `src/index.js` 或时间窗口后，两边都要重新部署，`pages/wrangler.toml` 里的 `[vars]` 要和 `wrangler.toml` 一致：
+
+```sh
+npx wrangler deploy
+mkdir -p pages/dist && cp src/index.js pages/dist/_worker.js
+cd pages && npx wrangler pages deploy dist --project-name naza-xmas --branch main
+```
+
+两边的 `SALT` 必须是同一个值（`npx wrangler secret put SALT` 和 `npx wrangler pages secret put SALT --project-name naza-xmas`），否则同一个网络可能中两次。
+
 注意：生产环境**绝对不要**设置 `ALLOW_TEST`，它只放在本地的 `.dev.vars` 里（它允许伪造时间和 IP）。
 
 ## 改时间窗口
