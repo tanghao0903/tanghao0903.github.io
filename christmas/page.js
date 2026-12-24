@@ -145,16 +145,26 @@ async function ask(host,ms){
   const go=(async function(){try{const res=await fetch(host+'/claim',{method:'POST',headers:h,body:JSON.stringify({device:device()}),signal:ab?ab.signal:undefined}),r=await res.json();return r&&r.result&&r.result!=='error'?r:null}catch(e){return null}})();
   const r=await Promise.race([go,late]);clearTimeout(t);return r;
 }
-/* try each address in turn. Safe to repeat: the server gives a device that has already won the same code again.
-   A try whose answer got lost may still have been counted, so a "too fast" after one means: wait out the 10 s, then ask once more. */
-async function claim(status){
-  let lost=false;const plan=HOSTS.length>1?[[0,7000],[1,5000],[0,12000]]:[[0,8000],[0,12000]];
-  for(const p of plan){
-    if(lost)status('网络有点慢，正在换条线路再试。先看看你的签：');
-    const r=await ask(HOSTS[p[0]],p[1]);
-    if(r){if(r.result==='slow'&&lost){status('快好了，再等 10 秒。先看看你的签：');await new Promise(f=>setTimeout(f,10500));return(await ask(HOSTS[p[0]],12000))||r}return r}
-    lost=true}
-  return null;
+/* the first round: ask the first address, and if it fails or is still silent after 4.5 s, the second one as well, without
+   giving up on the first (some phones there need 10 s). The first real answer wins. "slow" is not one while another request
+   is out: it only means that one got there first. Safe to repeat: a device that has won always gets the same code back. */
+function round(status,late){return new Promise(function(done){
+  let out=0,lost=false,slow=null,two=HOSTS.length<2,over=false,t=0,asked=0;
+  const end=function(r){over=true;clearTimeout(t);done({r:r,sure:asked<2&&!lost})};
+  const go=function(host,ms){out++;asked++;ask(host,ms).then(function(r){out--;
+    if(over){if(r&&r.code)late(r);return}
+    if(r&&r.result!=='slow'){end(r);return}
+    if(r)slow=r;else lost=true;
+    if(!r&&!two)second();else if(!out)end(slow)})};
+  const second=function(){if(two||over)return;two=true;clearTimeout(t);status('网络有点慢，同时换条线路试。先看看你的签：');go(HOSTS[1],9000)};
+  go(HOSTS[0],18000);if(!two)t=setTimeout(second,4500)})}
+const pause=ms=>new Promise(f=>setTimeout(f,ms));
+async function claim(status,late){
+  const a=await round(status,late);let r=a.r;
+  if(r&&(r.result!=='slow'||a.sure))return r;          /* a real answer, or a press that truly came too soon */
+  /* an earlier try may have been counted without its answer reaching us: wait out the 10 s limit, then ask again */
+  for(let k=0;k<2&&(!r||r.result==='slow');k++){status(r?'快好了，再等 10 秒。先看看你的签：':'信号不太好，正在再试一次。先看看你的签：');await pause(r?10500:1500);r=(await ask(HOSTS[0],18000))||r}
+  return r;
 }
 /* change the line above the 签 without redrawing it, so a half-wiped frost stays as it is */
 function setNote(t,kb){const n=card.querySelector('.note');if(n&&!card.hidden&&!card.classList.contains('prize')){n.textContent=t;return false}show(qianHTML(t),false,sayQian(t,kb));return true}
@@ -169,15 +179,22 @@ async function openGift(e){
     setNote('还有 '+t+'到平安夜。那天晚上的某个时刻，这里会掉下 5 个奖励码。先送你一支签：',kb);hop(kb);return}
   /* the 签 comes at once and never waits for the network; the prize is looked up meanwhile */
   busy=true;fab.disabled=true;fab.textContent='看看有没有码…';setNote('正在看奖励码掉下来没有。先看看你的签：',kb);hop(kb);
-  let r=null;try{r=await claim(t=>setNote(t))}catch(e){}
+  const prize=function(r){const fresh=!store.get('xmasCode');   /* first time this device sees it, even if the winning answer itself was lost */
+    store.set('xmasCode',r.code);store.set('xmasAsk','');
+    show(prizeHTML(r.code,r.rank,!fresh),true,fresh?'恭喜，你抢到了第 '+r.rank+' 个奖励码：'+r.code:'你已经抢到过奖励码：'+r.code);
+    if(fresh){X.glass.wave();confetti(card);[0,2,4,7,9].forEach((n,i)=>setTimeout(()=>X.sound.ping(n),i*110))}hop(kb)};
+  /* remember that a question is out: if the page closes before the answer, it is asked again on the next visit */
+  store.set('xmasAsk',String(Date.now()));let r=null;try{r=await claim(t=>setNote(t),prize)}catch(e){}if(r)store.set('xmasAsk','');
   busy=false;fab.disabled=false;fab.textContent='再按一次';
   const res=r&&r.result;
-  if((res==='win'||res==='already')&&r.code){store.set('xmasCode',r.code);
-    show(prizeHTML(r.code,r.rank,res==='already'),true,res==='win'?'恭喜，你抢到了第 '+r.rank+' 个奖励码：'+r.code:'你已经抢到过奖励码：'+r.code);
-    if(res==='win'){X.glass.wave();confetti(card);[0,2,4,7,9].forEach((n,i)=>setTimeout(()=>X.sound.ping(n),i*110))}hop(kb);return}
+  if((res==='win'||res==='already')&&r.code){prize(r);return}
+  if(card.classList.contains('prize'))return;
   const note=NOTE[res]||NOTE.down;setNote(note,kb);X.say(note);
 }
 fab.addEventListener('click',openGift);
+/* an answer never came last time (page closed, signal lost): ask again by itself, once, when the gift is in view.
+   Only for someone who had pressed, and only for a day; a code won back then appears now */
+(function(){const at=+store.get('xmasAsk')||0;if(!at||store.get('xmasCode')||Date.now()-at>864e5)return;let did=false;vis($('gift'),function(v){if(v&&!did){did=true;openGift()}})})();
 /* from Christmas Eve on, open the connection when the gift comes into view, so the press itself is quick */
 if(!LOCAL&&X.now()>=X.EVE)vis($('gift'),function(v){if(!v||document.getElementById('warm'))return;const l=document.createElement('link');l.id='warm';l.rel='preconnect';l.href=HOSTS[0];l.crossOrigin='';document.head.appendChild(l)});
 card.addEventListener('click',function(e){
