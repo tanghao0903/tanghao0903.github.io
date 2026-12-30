@@ -1,0 +1,75 @@
+/* New Year 2027 · the data everything shares: the palette, the sixty seconds, the greetings.
+   To change a picture, replace /2027/y60/<two digits>.webp (the middle sits behind the numeral, the corners may be cut off).
+   own words: n second, l language, name its Chinese name, word the number as it is spoken, at the place, what a 2026 picture shows */
+(function(){
+'use strict';
+var NY=window.NY=window.NY||{};
+NY.C={night:'#07061A',indigo:'#1B1464',violet:'#7A3DFF',magenta:'#FF2E88',red:'#FF3B30',orange:'#FF7A1A',gold:'#FFC53D',green:'#1FD17A',cyan:'#16C7FF',blue:'#2F6BFF',cream:'#FFF3DC',ink:'#0B0B16'};
+NY.FLASH='#FFF3DC';                                            /* the one full-screen colour in which the last minute ends and 2027 begins */
+NY.WORLD=[
+  [60,'en','英语','sixty','纽约，时报广场'],
+  [59,'fr','法语','cinquante-neuf','巴黎，埃菲尔铁塔下'],
+  [58,'ja','日语','五十八','京都，千本鸟居'],
+  [57,'es','西班牙语','cincuenta y siete','墨西哥城，剪纸彩旗'],
+  [56,'ar','阿拉伯语','ستة وخمسون','瓦迪拉姆，沙漠星轨'],
+  [55,'it','意大利语','cinquantacinque','罗马，万神殿'],
+  [54,'pt','葡萄牙语','cinquenta e quatro','里约，狂欢节'],
+  [53,'nl','荷兰语','drieënvijftig','利瑟，郁金香田'],
+  [52,'hi','印地语','बावन','斋浦尔，灯与彩砂'],
+  [51,'is','冰岛语','fimmtíu og einn','冰岛，冰洞与极光'],
+  [50,'tr','土耳其语','elli','伊斯坦布尔，彩色玻璃灯'],
+  [49,'de','德语','neunundvierzig','慕尼黑，碰杯'],
+  [48,'es','西班牙语','cuarenta y ocho','马德里，十二颗葡萄'],
+  [47,'sw','斯瓦希里语','arobaini na saba','塞伦盖蒂，日落'],
+  [46,'vi','越南语','bốn mươi sáu','会安，丝绸灯笼'],
+  [45,'ru','俄语','сорок пять','莫斯科，雪夜圆顶'],
+  [44,'el','希腊语','σαράντα τέσσερα','圣托里尼，蓝顶白屋'],
+  [43,'zh','中文','四十三','北京，藻井'],
+  [42,'ko','韩语','사십이','首尔，扇舞'],
+  [41,'en','英语','forty-one','伦敦，大钟'],
+  [40,'no','挪威语','førti','特罗姆瑟，座头鲸'],
+  [39,'pl','波兰语','trzydzieści dziewięć','沃维奇，剪纸'],
+  [38,'id','印尼语','tiga puluh delapan','巴厘岛，梯田'],
+  [37,'fi','芬兰语','kolmekymmentäseitsemän','拉普兰，雪林星空'],
+  [36,'pt','葡萄牙语','trinta e seis','里斯本，黄色电车'],
+  [35,'fa','波斯语','سی و پنج','设拉子，粉红清真寺'],
+  [34,'sv','瑞典语','trettiofyra','斯德哥尔摩，红色地铁站'],
+  [33,'ne','尼泊尔语','तेत्तीस','加德满都，经幡'],
+  [32,'cs','捷克语','třicet dva','布拉格，天文钟'],
+  [31,'da','丹麦语','enogtredive','哥本哈根，新港'],
+  [30,'zh','中文','三十','哈尔滨，冰灯'],
+  [29,'hu','匈牙利语','huszonkilenc','布达佩斯，魔方'],
+  [28,'uk','乌克兰语','двадцять вісім','乌克兰，向日葵'],
+  [27,'kk','哈萨克语','жиырма жеті','哈萨克草原，毡房天窗'],
+  [26,'en','英语','twenty-six','月球背面，看见地球'],
+  [25,'ca','加泰罗尼亚语','vint-i-cinc','巴塞罗那，圣家堂'],
+  [24,'ro','罗马尼亚语','douăzeci și patru','特兰西瓦尼亚，月夜城堡'],
+  [23,'sr','塞尔维亚语','двадесет три','古查，铜管乐队'],
+  [22,'ja','日语','二十二','东京，一碗拉面'],
+  [21,'es','西班牙语','veintiuno','伊瓜苏，瀑布与彩虹'],
+  [20,'en','英语','twenty','悉尼，港口烟花'],
+  [19,'lv','拉脱维亚语','deviņpadsmit','里加，仲夏花环'],
+  [18,'sl','斯洛文尼亚语','osemnajst','布莱德湖，清晨'],
+  [17,'fr','法语','dix-sept','魁北克，枫叶'],
+  [16,'nl','荷兰语','zestien','布鲁塞尔，巧克力'],
+  [15,'it','意大利语','quindici','那不勒斯，刚出炉'],
+  [14,'ar','阿拉伯语','أربعة عشر','卢克索，星空神庙'],
+  [13,'bg','保加利亚语','тринадесет','玫瑰谷，玫瑰'],
+  [12,'zh','中文','十二','地球，天亮的那条线'],
+  [11,'th','泰语','สิบเอ็ด','清迈，天灯'],
+  [10,'en','英语','ten','2 月，米兰冬奥'],
+  [9,'es','西班牙语','nueve','2 月，马年'],
+  [8,'fr','法语','huit','3 月，Nazario 量化骨架'],
+  [7,'ja','日语','七','6 月，世界杯'],
+  [6,'de','德语','sechs','8 月，日全食'],
+  [5,'ko','韩语','오','10 月，学术军备竞赛'],
+  [4,'ru','俄语','четыре','11 月，有机合成模拟器'],
+  [3,'zh','中文','三','11 月，清宫诡事录'],
+  [2,'zh','中文','二','12 月，圣诞树'],
+  [1,'zh','中文','一','12 月 31 日，旧首页']
+].map(function(a){return{n:a[0],l:a[1],name:a[2],word:a[3],at:a[4],file:(a[0]<10?'0':'')+a[0]+'.webp'}});
+NY.GREET=[['zh','新年快乐'],['en','Happy New Year'],['es','Feliz año nuevo'],['fr','Bonne année'],['ja','明けましておめでとう'],['ko','새해 복 많이 받으세요'],['de','Frohes neues Jahr'],['it','Felice anno nuovo'],
+  ['pt','Feliz ano novo'],['ru','С Новым годом'],['ar','سنة جديدة سعيدة'],['hi','नया साल मुबारक'],['vi','Chúc mừng năm mới'],['th','สวัสดีปีใหม่'],['id','Selamat tahun baru'],['tr','Mutlu yıllar'],['el','Καλή χρονιά'],
+  ['pl','Szczęśliwego Nowego Roku'],['uk','З Новим роком'],['sv','Gott nytt år'],['nl','Gelukkig nieuwjaar'],['fi','Hyvää uutta vuotta'],['cs','Šťastný nový rok'],['sw','Heri ya mwaka mpya'],['fa','سال نو مبارک']]
+  .map(function(a){return{l:a[0],t:a[1]}});
+})();

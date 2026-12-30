@@ -1,0 +1,28 @@
+Voices of the New Year 2027 page
+================================
+All voices in voices.mp3 (numbers and greetings) and square.mp3 (crowds and the greeting mix) are machine-generated speech.
+No real person is speaking. They were made on 26 December 2026 with the open models below, then trimmed, pitched and layered.
+The models themselves are not part of this site.
+
+1. Supertonic 3, by Supertone Inc.
+   https://huggingface.co/Supertone/supertonic-3  (voice styles M1-M5, F1-F5)
+   Licence: BigScience Open RAIL-M. It allows this use; its use restrictions (Attachment A) also apply to whoever reuses these
+   recordings, among them: say that the content is machine-generated, do not deceive, defame or impersonate anybody.
+   Used for: English, French, Japanese, Spanish, Arabic, Italian, Portuguese, Dutch, Hindi, Turkish, German, Vietnamese, Russian,
+   Greek, Korean, Polish, Indonesian, Finnish, Swedish, Czech, Danish, Hungarian, Ukrainian, Romanian, Latvian, Slovenian, Bulgarian.
+   Also, with the words respelled for a neighbouring language, because no suitably licensed voice was available:
+   Thai (read by the Vietnamese voice), Swahili (Indonesian), Norwegian (Swedish), Nepali (Hindi), Serbian (Croatian).
+
+2. Piper voices, https://huggingface.co/rhasspy/piper-voices  (revision 6992629d6fdfcf57cbf19cae34e747a532a390f6)
+   Chinese     zh_CN-chaowen-medium    dataset: https://github.com/OHF-Voice/voice-datasets          CC0
+   Persian     fa_IR-amir-medium       dataset: https://datacula.com/tts-databases                   CC0
+   Icelandic   is_IS-talromur-medium   dataset: Talromur, http://hdl.handle.net/20.500.12537/104     CC BY 4.0
+   Kazakh      kk_KZ-issai-high        dataset: KazakhTTS2, ISSAI, https://github.com/IS2AI/Kazakh_TTS   CC BY 4.0
+   Catalan     ca_ES-upc_ona-medium    dataset: FestCat (UPC), https://collectivat.cat/asr           CC BY-SA 3.0 ES
+   The Chinese, Icelandic and Catalan voices were fine-tuned from a model trained on the Hi-Fi TTS dataset
+   (https://www.openslr.org/109/, reader 92, CC BY 4.0), the Persian one from a CC0 Flemish voice.
+   The Catalan number (second 25 in voices.mp3) may be reused under CC BY-SA 3.0 ES.
+   In the Chinese recordings the consonants s and x come from Supertonic voices.
+
+Everything else you hear is computed in the browser by /2027/sound.js. "Auld Lang Syne" is in the public domain; the arrangement is
+this site's own.

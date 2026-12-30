@@ -4,15 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
+/* New Year 2027. From the visitor's own midnight on Jan 1 this page is the 2027 home page; until then it is the old one
+   with a countdown, and the last minute belongs to /2027/stage.js. See /2027/boot.js.
+   /?day=2026-12-31T23:58:50 previews that moment (and skips the holiday redirects below). */
+(function(){var m=/[?&]day=(\d{4})-(\d\d)-(\d\d)(?:T(\d\d)(?::|%3A)(\d\d)(?:(?::|%3A)(\d\d))?)?/i.exec(location.search),
+    t=m?+new Date(+m[1],m[2]-1,+m[3],m[4]===undefined?12:+m[4],+(m[5]||0),+(m[6]||0)):Date.now();
+  window.NY={skew:t-Date.now(),preview:!!m};
+  if(t>=+new Date(2027,0,1))document.documentElement.classList.add('ny27')})();
+</script>
+<script>
 /* 12.05: from Dec 5 to Dec 12 (visitor's local date) the home page opens on /1205/, once per browser session,
    so coming back to the home page afterwards still works. From Dec 13 this does nothing. */
-(function(){var d=new Date(),k=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+(function(){if(NY.preview)return;var d=new Date(),k=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
   if(k<20261205||k>20261212)return;
   try{if(sessionStorage.getItem('went1205'))return;sessionStorage.setItem('went1205','1')}catch(e){}
   location.replace('/1205/'+location.search);})();
 /* Christmas 2026: from Dec 23 to Dec 26 (visitor's local date) the home page opens on /christmas/, once per browser
    session, so coming back to the home page afterwards still works. From Dec 27 this does nothing. */
-(function(){var d=new Date(),k=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+(function(){if(NY.preview)return;var d=new Date(),k=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
   if(k<20261223||k>20261226)return;
   try{if(sessionStorage.getItem('wentXmas'))return;sessionStorage.setItem('wentXmas','1')}catch(e){return}
   location.replace('/christmas/'+location.search);})();
@@ -22,10 +31,11 @@
 <meta name="theme-color" content="#07060b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&family=Noto+Sans+SC:wght@500;900&display=swap">
+<script>if(!document.documentElement.classList.contains('ny27'))document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&family=Noto+Sans+SC:wght@500;900&display=swap" media="print" onload="this.media=\'all\'">')</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/cyber.css">
-<style>
+<link rel="stylesheet" id="cyber" href="/assets/cyber.css">
+<style>.ny27 #old{display:none}.ny27,.ny27 body{margin:0;background:#fff}.nystage,.nystage body{overflow:hidden}</style>
+<style id="oldcss">
 .hero{position:relative;z-index:4;height:100vh;height:100svh;display:grid;place-items:center;text-align:center;padding:0 16px;pointer-events:none}
 .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 55% 40% at 50% 50%,rgba(7,6,11,.86),rgba(7,6,11,.45) 65%,transparent)}
 .hello{position:relative;opacity:0;transform:scale(1.04);transition:opacity .6s,transform 1.2s cubic-bezier(.2,.7,.2,1)}
@@ -77,6 +87,7 @@
 </style>
 </head>
 <body>
+<div id="old">
 <canvas id="metal" aria-hidden="true"></canvas>
 <div class="fx sweep"></div><div class="fx scan"></div><div class="fx vig"></div>
 <div class="hud" aria-hidden="true">
@@ -104,10 +115,13 @@
   </div>
 </section>
 
-<script src="/assets/metal.js"></script>
-<script src="/assets/disturb.js"></script>
+</div>
+
 <script>
-(function(){
+/* the old home page's own scripts; not needed once it is 2027 */
+NY.oldHome=function(){
+  document.documentElement.classList.remove('ny27','nystage');
+  ['metal','disturb'].forEach(function(n){var s=document.createElement('script');s.src='/assets/'+n+'.js';s.async=false;document.body.appendChild(s)});
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var term=document.getElementById('term'),cur=term.querySelector('.cursor');
   var lines=['&gt; 正在连接 nazajtang.work ...','&gt; 连接成功 <b>[OK]</b> 欢迎你，访客'];
@@ -120,7 +134,9 @@
     else if(li+1<lines.length){li++;ci=0;setTimeout(type,700);}
   }
   setTimeout(type,reduce?0:900);
-})();
+};
+if(!document.documentElement.classList.contains('ny27'))NY.oldHome();
 </script>
+<script src="/2027/boot.js?v=1" onerror="if(document.documentElement.classList.contains('ny27'))NY.oldHome()"></script>
 </body>
 </html>

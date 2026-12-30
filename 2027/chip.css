@@ -1,0 +1,91 @@
+/* New Year 2027 · the countdown on the old home page (see chip.js). Everything here only applies once chip.js has
+   put .c27 on the hero's column, so without the script the page is exactly the old one. */
+
+/* the countdown takes the tag's place; the rest of the column gives a little air back on low screens */
+.c27>.tag{display:none}
+.c27 .glitch{font-size:clamp(52px,min(12vw,19svh),164px);margin-top:clamp(2px,1svh,10px)}
+.c27 .welcome{font-size:clamp(24px,min(4.2vw,5.4svh),48px)}
+.c27 .sub{margin-top:clamp(6px,2.1svh,20px)}
+.c27 .term{margin-top:clamp(8px,2.6svh,26px);font-family:"Share Tech Mono",var(--cn)}
+.c27 .enter{margin-top:clamp(12px,3.4svh,34px)}
+.c27 .feat{margin-top:clamp(10px,2.6svh,26px)}
+.c27 .studio{margin-top:clamp(4px,1.8svh,18px)}
+[data-c27] .hero::before{background:radial-gradient(ellipse 60% 56% at 50% 42%,rgba(7,6,11,.9),rgba(7,6,11,.55) 62%,transparent)}
+
+/* ---------- the dial ---------- */
+.c27-box{--r:10px;--d:min(9.3vw,8svh,84px);position:relative;width:var(--w,82vw);max-width:calc(100vw - 48px);margin:calc(var(--r) + 16px) auto clamp(8px,2.4svh,26px);padding-top:calc(var(--r) + clamp(12px,2.2svh,24px))}
+.c27-arc{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.c27-arc text{font:11px var(--mono);letter-spacing:.06em;fill:rgba(233,246,255,.62);text-anchor:middle}
+.c27-arc .on{fill:#fff}
+.c27-sun{position:absolute;left:0;top:0;width:0;height:0}
+.c27-sun b{position:absolute;left:calc(var(--r)*-1);top:calc(var(--r)*-1);width:calc(var(--r)*2);height:calc(var(--r)*2);border-radius:50%;background:#FF3D14;box-shadow:0 0 calc(var(--r)*.9) rgba(255,61,20,.9)}
+.c27-sun i{position:absolute;left:calc(var(--r)*-11);top:calc(var(--r)*-11);width:calc(var(--r)*22);height:calc(var(--r)*22);background:radial-gradient(closest-side,rgba(255,61,20,.62),rgba(255,61,20,.2) 34%,rgba(255,61,20,.05) 66%,transparent);animation:c27-glow 4.5s ease-in-out infinite alternate}
+@keyframes c27-glow{from{opacity:.62}to{opacity:1}}
+.c27-ping{position:absolute;left:calc(var(--r)*-1 - 6px);top:calc(var(--r)*-1 - 6px);width:calc(var(--r)*2 + 12px);height:calc(var(--r)*2 + 12px);border-radius:50%;border:1.5px solid var(--cyan);opacity:0}
+
+/* ---------- the numbers: one fixed cell per digit, so nothing moves when they change ---------- */
+.c27-lab{position:relative;font:500 clamp(13px,1.9svh,17px)/1.3 var(--cn);letter-spacing:.34em;margin-right:-.34em;color:#e9f6ff}
+.c27-lab b{font:700 1em var(--disp);letter-spacing:.1em;margin:0 .34em 0 .1em}
+.c27-num{position:relative;display:flex;justify-content:center;align-items:baseline;gap:.3em;margin-top:.12em;font:700 var(--d)/1.12 var(--disp);color:#f4fdff;text-shadow:0 0 .22em rgba(0,240,255,.55);white-space:nowrap}
+.c27-num span{display:inline-flex;align-items:baseline}
+.c27-num i{display:inline-block;width:.81em;text-align:center;font-style:normal}
+.c27-num u{font:500 .34em var(--cn);text-decoration:none;color:var(--cyan);margin-left:.3em;text-shadow:none}
+.c27-num s{width:.34em;text-align:center;text-decoration:none}
+.c27-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* the closer it gets, the bigger it gets */
+.c27-box[data-p=day]{--r:12px;--d:min(12vw,9.4svh,100px)}
+.c27-box[data-p=hour]{--r:14px;--d:min(17vw,11svh,120px)}
+.c27-box[data-p=ten]{--r:17px;--d:min(21vw,12svh,144px)}
+.c27-box[data-p=ten] .c27-num{gap:0;line-height:1.06}
+.c27-box[data-p=ten] .c27-sun i{animation-duration:1s}
+
+/* ---------- the last ten minutes: the page gets ready ---------- */
+#metal{transition:opacity 1s linear}
+.hud .c{transition:width 1.2s cubic-bezier(.2,.8,.2,1),height 1.2s cubic-bezier(.2,.8,.2,1)}
+[data-c27=ten] .hud .c{width:clamp(34px,6vw,84px);height:clamp(34px,6vw,84px)}
+/* sound.js's own button, with a word next to its icon: sound has to be asked for before midnight */
+.c27 .c27-snd{pointer-events:auto;display:inline-flex;align-items:center;gap:4px;width:auto;height:32px;margin:-8px 0 -8px 16px;padding:0 13px 0 9px;font:500 13px/1 var(--cn);letter-spacing:.1em;color:var(--cyan);background:rgba(0,240,255,.08);border:1px solid rgba(0,240,255,.55);border-radius:0;vertical-align:middle;transition:background .2s,color .2s}
+.c27 .c27-snd[hidden]{display:none}
+.c27 .c27-snd svg{width:20px;height:20px}
+.c27 .c27-snd::before{inset:-7px -6px;border-radius:0;background:none}
+.c27 .c27-snd::after{content:"打开声音"}.c27 .c27-snd[aria-pressed=true]::after{content:"声音已开"}
+.c27 .c27-snd:focus-visible{background:var(--cyan);color:#000;outline:none}
+@media (hover:hover){.c27 .c27-snd:hover{background:var(--cyan);color:#000}}
+
+@media (max-width:600px){
+  .c27 .glitch{font-size:10.5vw}
+  .c27-box{--r:7px}.c27-box[data-p=day]{--r:8px}.c27-box[data-p=hour]{--r:10px}.c27-box[data-p=ten]{--r:12px}
+  .c27 .c27-snd{margin:10px 0 0;height:36px;padding:0 16px 0 12px}
+}
+@media (max-width:380px){.c27 .feat em{letter-spacing:0;font-size:10.5px}}
+/* small phones: the last ten minutes need the line at the top */
+@media (max-width:600px) and (max-height:700px),(max-width:900px) and (max-height:380px){[data-c27=ten] .hud .t1{opacity:0;transition:opacity .6s}}
+@media (max-width:600px) and (max-height:700px){
+  .c27-box[data-p=ten]{--d:min(20vw,11svh);--r:11px;margin-top:calc(var(--r) + 18px)}
+  .c27 .c27-snd{margin-top:6px;height:30px}
+}
+@media (max-width:600px) and (max-height:600px){
+  .c27 .feat em{display:none}.c27 .feat .thumb{width:56px;height:38px}.c27 .feat b{font-size:14px;letter-spacing:.02em}
+  .c27 .enter{padding:11px 26px 11px 30px}.c27 .welcome,.c27 .sub{line-height:1.25}
+}
+/* laptops: everything still has to fit in one screen */
+@media (max-height:800px) and (min-width:601px){
+  .c27 .glitch{font-size:clamp(48px,min(12vw,17.5svh),164px);margin-top:0}
+  .c27 .welcome{font-size:clamp(24px,5svh,40px);line-height:1.3}
+  .c27 .sub{font-size:clamp(17px,3.1svh,24px);margin-top:1.4svh}
+  .c27 .term{margin-top:2svh}.c27 .enter{margin-top:2.4svh;padding:12px 28px 12px 32px}.c27 .feat{margin-top:2svh;padding:8px 16px 8px 8px}.c27 .studio{margin-top:.8svh}
+  .c27-box{margin-bottom:1.6svh;padding-top:calc(var(--r) + 1.8svh)}
+  .c27-box[data-p=ten]{--r:14px;--d:min(21vw,11.5svh)}
+}
+/* a phone on its side: the countdown and the name on the left, the links on the right */
+@media (max-height:600px) and (min-width:600px){
+  .c27{width:min(calc(100vw - 96px),1080px);columns:2;column-gap:36px}
+  .c27 .glitch{font-size:min(5.6vw,15svh)}
+  .c27 .term{break-before:column;padding-top:4svh}
+  .c27 .c27-snd{margin:-8px 0 -8px 12px}
+  .c27-box{--d:min(4.3vw,10svh)}.c27-box[data-p=day]{--d:min(5.4vw,12svh)}.c27-box[data-p=hour]{--d:min(7vw,15svh)}.c27-box[data-p=ten]{--d:min(9vw,18svh);--r:12px}
+}
+@media (max-height:600px) and (min-width:600px) and (max-width:900px){.c27 .c27-snd{margin:8px 0 0}}
+@media (min-height:480px) and (max-height:600px) and (min-width:600px){.c27 .term{padding-top:9svh}}
+@media (prefers-reduced-motion:reduce){.c27-sun i{animation:none}#metal,.hud .c{transition:none}}
